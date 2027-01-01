@@ -14,7 +14,7 @@ const WEAR = (() => {
   ];
   // which game's coin buys which costume
   const FROM = { reefwake: 'bandana pearl dragon m7 m12', lanternroot: 'flower firefly moon m9 m10', wildspring: 'leaf explorer eagle m3 m5', kampungpaws: 'straw tanjak bee m2 m6', monsoondepot: 'chef space m1 m8', rainwhisker: 'rainhat thunder m4 m11' }, KINDS = Object.keys(FROM), of = id => KINDS.find(k => FROM[k].split(' ').includes(id));
-  const ITEMS = RAW.map(([id, r, price, en, ms, baju, fx]) => ({ id, r, price, g: of(id), n: [en, ms], baju, fx, month: r === 4 ? +id.slice(1) : 0 })), byId = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+  const ITEMS = RAW.map(([id, r, price, en, ms, baju, fx, since]) => ({ since, id, r, price, g: of(id), n: [en, ms], baju, fx, month: r === 4 ? +id.slice(1) : 0 })), byId = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 
   // ---- drawing. 0,0 is the middle of the head, the head is about 21 wide, its top is at -9
   const draw = (c, id, t = 0, lw = .8) => {
@@ -82,7 +82,7 @@ const WEAR = (() => {
   // stars won before the shop opened are paid once
   const first = () => { const v = S(); if (v.v) return 0; for (const g of KINDS) { let n = 0; for (const k of ['stars', 'stars-n', 'stars-h']) { const s = BG.raw(g, k); if (s && typeof s === 'object') for (const q of Object.values(s)) n += +q || 0; } const c = 100 + min(3000, n * 5); v.w[g] += c; v.all += c; } v.v = 2; put(v); return 1; };
   const daily = () => S().day !== day(), take = () => { const v = S(); if (!daily()) return 0; const y = new Date(); y.setDate(y.getDate() - 1); const yd = `${y.getFullYear()}-${y.getMonth() + 1}-${y.getDate()}`; v.run = v.day === yd ? (v.run || 0) + 1 : 1; v.day = day(); const n = [10, 15, 15, 20, 25, 30, 50][(v.run - 1) % 7]; for (const k of KINDS) v.w[k] += n; v.all += n; put(v); return n; };
-  const buy = id => { const v = S(), i = byId[id]; if (!i || v.own.includes(id) || v.w[i.g] < i.price || (i.month && i.month !== month())) return false; v.w[i.g] -= i.price; v.own.push(id); v.on = id; put(v); return true; }, has = id => ACCOUNT.admin || S().own.includes(id), wear = id => { const v = S(); if (id && !has(id)) return; v.on = id; put(v); };
+  const buy = id => { const v = S(), i = byId[id]; if (!i || v.own.includes(id) || !free() && (v.w[i.g] < i.price || i.month && i.month !== month())) return false; if (!free()) v.w[i.g] -= i.price; v.own.push(id); v.on = id; put(v); return true; }, has = id => S().own.includes(id), free = () => ACCOUNT.admin /* an admin's coins never run out; the real purses in the save are not touched */, wear = id => { const v = S(); if (id && !has(id)) return; v.on = id; put(v); };
   // the six coins: name, colours, picture
   const COIN = {
     reefwake: ['pearl', 'mutiara', '#3cc0d4', '#0c5f73', '<circle cx="12" cy="12" r="5.6" fill="#fff" stroke="#0c5f73" stroke-width="1.5"/><path d="M9 11.500a3.200 3.200 0 0 1 2.600-2.700" fill="none" stroke="#a9dfe8" stroke-width="1.700" stroke-linecap="round"/>'],
@@ -101,5 +101,5 @@ const WEAR = (() => {
   const boost = () => now() ? GIVE.boost[now().r] : 0, ms = () => BG.lang() === 'ms';
   // the small sign beside the Levels button: what you wear and the shields left
   const show = hit => { const e = document.getElementById('wear'), it = now(); if (!e) return; e.hidden = !it; if (!it) return; let k = e.querySelector('canvas'); if (!k) { k = document.createElement('canvas'); k.width = k.height = 88; e.append(k, document.createElement('b')); } const c = k.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 88, 88); c.setTransform(2.5, 0, 0, 2.5, 44, 66); if (it.id === 'space') c.setTransform(2.1, 0, 0, 2.1, 42, 52); draw(c, it.id, .6, 1); e.querySelector('b').innerHTML = GIVE.shield[it.r] ? `<svg width="17" height="19" viewBox="0 0 17 19" aria-label="shield"><path d="M8.500 1 15.500 3.500v6c0 4-3 7-7 8.500-4-1.500-7-4.500-7-8.500v-6z" fill="${sh ? '#4aa8e8' : '#c9c4bb'}" stroke="#1f1b2e" stroke-width="1.800"/></svg>${sh}` : ''; e.style.setProperty('--r', RARE[it.r][2]); e.classList.remove('hit'); if (hit) { void e.offsetWidth; e.classList.add('hit'); } };
-  return { has, ITEMS, RARE, GIVE, KINDS, byId, draw, cape, on, now, S, up, give, first, daily, take, buy, wear, pay, start, shield, boost, show, left, month, coin, coins, coinName, get sh() { return sh; } };
+  return { has, free, isNew: i => i.since === day().split('-').slice(0, 2).join('-'), /* a costume with since: '2027-2' says New during that month */ ITEMS, RARE, GIVE, KINDS, byId, draw, cape, on, now, S, up, give, first, daily, take, buy, wear, pay, start, shield, boost, show, left, month, coin, coins, coinName, get sh() { return sh; } };
 })();
