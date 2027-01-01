@@ -11,6 +11,6 @@ Six original games on one website, in English and Malay. Open `index.html` in a 
 - **Monsoon Depot**: find lost things in a rainy hill station
 - **Rainwhisker**: help Snowy walk home through a rainy town
 
-Play as a guest and your scores, levels, coins and costumes stay on your own device. Make a free account and they are saved online too, so you can go on with the same game on another device. Nothing costs real money.
+Guests can play Reefwake and Kampung Paws; a free account opens all six games. Play as a guest and your scores, levels, coins and costumes stay on your own device. Make a free account and they are saved online too, so you can go on with the same game on another device. Nothing costs real money.
 
 The licences of the word lists and code libraries are in `licenses/`.

@@ -130,14 +130,13 @@ const api = {
     if (better) set(def.id, bk, r.score);
     const lvl = def.levels && !opt.endless, was = lvl && get(def.id, dk('stars'), {})[opt.level] || 0, paid = r.win ? WEAR.pay(def.id, r.stars ?? 2, was, DF.findIndex(d => d[0] === (opt.diff || diff())), lvl ? opt.level : -1) : null; if (paid && r.foes) { paid.foes = r.foes * 3; paid.total += paid.foes; WEAR.give(paid.foes); } if (lvl && !r.win) { const f = get(def.id, dk('fails'), {}); f[opt.level] = (f[opt.level] || 0) + 1; set(def.id, dk('fails'), f); }
     if (lvl && r.win) { const s = get(def.id, dk('stars'), {}); s[opt.level] = Math.max(s[opt.level] || 0, r.stars || 1); set(def.id, dk('stars'), s); set(def.id, dk('open'), Math.max(get(def.id, dk('open'), 0), opt.level + 1)); }
-    const fmt = def.fmt || (n => n.toLocaleString('en')), n = def.levels?.length, more = r.win && lvl && opt.level + 1 < n, skip = def.map && lvl && !r.win && opt.level + 1 < n && !get(def.id, dk('stars'), {})[opt.level] && (get(def.id, dk('fails'), {})[opt.level] || 0) >= 3;
+    const fmt = def.fmt || (n => n.toLocaleString('en')), n = def.levels?.length, more = r.win && lvl && opt.level + 1 < n;
     const pl = r.win && lvl && def.places && def.placeOf?.(opt.level), hint = pl?.last && def.places[pl.id]?.hint, here = pl?.last && pl.next; const sg = r.win && lvl ? SAGA.won(def.id) : null; if (sg) sg.from = def.id; const mine = def, sess = cur; if (r.win) WOW.boom(def.id, r.stars ?? 2);
     setTimeout(() => {
       if (cur !== sess || def !== mine) return;
       panel(`<h2>${r.title}</h2>${r.stars != null ? `<div class="stars">${star(r.stars, 3)}</div>` : ''}${r.score != null ? `<div class="score">${fmt(r.score)}</div>` : ''}<p class="tx">${r.text || ''}${r.score != null ? (better && old !== null ? (ms() ? ' Rekod baru!' : ' New best!') : ` ${ms() ? 'Terbaik' : 'Best'}: ${fmt(better ? r.score : old)}.`) : ''}</p>${paid ? payLine(paid) : ''}${sg ? SAGA.html(sg, ms()) : hint ? `<p class="hint">${hint[+ms()]}</p>` : ''}
-      <div class="row">${more ? '<button class="go" id="nx">' + (here ? (ms() ? 'Ke ' : 'Go to ') + here : ms() ? 'Seterusnya' : 'Next level') + '</button>' : ''}<button class="${more ? 'soft' : 'go'}" id="ag">${r.win === false ? (ms() ? 'Cuba lagi' : 'Try again') : (ms() ? 'Main lagi' : 'Play again')}</button>${sg ? `<button class="nxg" id="ng">${ms() ? 'Cerita: ' : 'Story: '}${games.find(g => g.id === sg.to).name}</button>` : ''}${skip ? '<button class="soft" id="sk">' + (ms() ? 'Langkau' : 'Skip this level') + '</button>' : ''}<button class="soft" id="mn">${n ? (ms() ? 'Peta' : 'Levels') : (ms() ? 'Semua permainan' : 'All games')}</button></div>`, r.win);
+      <div class="row">${more ? '<button class="go" id="nx">' + (here ? (ms() ? 'Ke ' : 'Go to ') + here : ms() ? 'Seterusnya' : 'Next level') + '</button>' : ''}<button class="${more ? 'soft' : 'go'}" id="ag">${r.win === false ? (ms() ? 'Cuba lagi' : 'Try again') : (ms() ? 'Main lagi' : 'Play again')}</button>${sg ? `<button class="nxg" id="ng">${ms() ? 'Cerita: ' : 'Story: '}${games.find(g => g.id === sg.to).name}</button>` : ''}<button class="soft" id="mn">${n ? (ms() ? 'Peta' : 'Levels') : (ms() ? 'Semua permainan' : 'All games')}</button></div>`, r.win);
       if (r.win) WOW.show(r.stars, r.score, fmt, paid);
-      if (skip) $('#sk').onclick = () => { set(def.id, dk('open'), Math.max(get(def.id, dk('open'), 0), opt.level + 1)); play({ level: opt.level + 1 }); };
       if (sg) $('#ng').onclick = () => go2(sg.to); if (more) $('#nx').onclick = () => play({ level: opt.level + 1 });
       $('#ag').onclick = () => play(opt); $('#mn').onclick = () => n ? levels() : home();
       $('#panel .go').focus({ preventScroll: true });
@@ -268,7 +267,10 @@ function pause() {
 }
 const resume = () => { hide(); state = 'play'; last = performance.now(); };
 const toggle = () => { A.on = !A.on; set('app', 'sound', A.on); wake(); BG.sndText(); sfx.tap(); };
-const show = id => { const g = games.find(g => g.id === id); if (!g) return home(); if (def === g && state !== 'menu') return; def = g; $('#menu').hidden = true; $('#stage').hidden = false; document.title = g.name; size(); intro(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); };
+// on the website a guest plays the games in this list; a free account opens the rest. Copies without accounts have every game open
+const GUEST = ['reefwake', 'kampungpaws'], locked = id => !!ACCOUNT.live && !ACCOUNT.has && !GUEST.includes(id);
+const locks = () => document.querySelectorAll('#posters .poster').forEach((b, i) => { const on = locked(games[i].id); b.classList.toggle('lk', on); let e = b.querySelector('.lkt'); if (on && !e) { e = document.createElement('em'); e.className = 'lkt'; b.append(e); } if (!on) e?.remove(); else e.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7.5a5 5 0 0 1 10 0V10" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="4" y="10" width="16" height="11" rx="3" fill="currentColor"/></svg>' + (get('app', 'lang', 'en') === 'ms' ? 'Akaun percuma' : 'Free account'); });
+const show = id => { const g = games.find(g => g.id === id); if (!g) return home(); if (locked(id)) { home(); ACCOUNT.form(true, id); return; } if (def === g && state !== 'menu') return; def = g; $('#menu').hidden = true; $('#stage').hidden = false; document.title = g.name; size(); intro(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); };
 const home = () => { wideOff(); stop(); state = 'menu'; def = null; music(null); hide(); $('#stage').hidden = true; $('#menu').hidden = false; document.title = 'Wakaria'; if (location.hash) location.hash = ''; posters(); SHOP.menu(); SAGA.menu(); ACCOUNT.menu(); HELLO.menu(); };
 function frame(t) {
   if (state === 'menu') return;
@@ -310,7 +312,7 @@ return {
   onsave: null, dump: () => mem, swap: o => { mem = o; mem._t ||= Date.now(); try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch {} keepNow(); },
   save: set, raw: (id, k) => mem[id]?.[k], comicLang: (d, v) => { set(d.option ? d.id : 'app', 'lang', v); }, add: g => { const t = window.TALE?.all[g.id]; if (t) { g.story = t.story; g.guide = t.guide; g.places = t.places; } games.push(g); }, games, Parts, clamp, lerp, rand, pick, rng, mix, circle, rr, poly, grad, glow, eyes, api,
   lang: () => get(def?.option ? def.id : 'app', 'lang', get('app', 'lang', 'en')), setLang: v => set(def?.option ? def.id : 'app', 'lang', v),
-  goto: id => go2(id), get state() { return state; }, get cur() { return cur; },
+  goto: id => go2(id), locked, locks, guest: GUEST, get state() { return state; }, get cur() { return cur; },
   async boot() {
     await heal; A.on = get('app', 'sound', true); ctl = get('app', 'ctl', 'mouse') === 'keys' ? 'keys' : 'mouse';
     $('#posters').append(...games.map((g, i) => {
