@@ -204,7 +204,7 @@ function intro() {
   const lvOnly = only; only = false; $('#home').textContent = 'Games';
   stop(); state = 'intro'; music(null); $('#pause').hidden = true;
   if (def.story && window.COMIC && !get(def.id, 'tale', 0)) { const d = def, ok = () => { set(d.id, 'tale', 1); if (def === d) intro(); }; tale('story', () => tale('guide', ok)); return; }
-  const lv = def.levels, open = get(def.id, dk('open', diff()), 0), st = get(def.id, dk('stars', diff()), {}), gr = def.groups, free = i => def.allOpen || (gr ? gr.some(g => g.at === i) || st[i - 1] || st[i] : i <= open), first = lv ? (gr ? Math.max(0, lv.findIndex((_, i) => free(i) && !st[i])) : Math.min(open, lv.length - 1)) : 0;
+  const lv = def.levels, real = get(def.id, dk('open', diff()), 0), open = ACCOUNT.admin && lv ? lv.length : real, st = get(def.id, dk('stars', diff()), {}), gr = def.groups, free = i => ACCOUNT.admin || def.allOpen || (gr ? gr.some(g => g.at === i) || st[i - 1] || st[i] : i <= open), first = lv ? (gr ? Math.max(0, lv.findIndex((_, i) => free(i) && !st[i])) : Math.min(real, lv.length - 1)) : 0;
   if (def.map) return mapIntro(open, st, first, lvOnly);
   const best = !lv && get(def.id, 'best', null), fmt = def.fmt || (n => n.toLocaleString('en'));
   const go = `<div class="row top"><button class="go" id="go">${gr ? 'Play' : lv ? 'Play level ' + (first + 1) : 'Play'}</button>${def.book ? `<button class="soft" id="bo">${def.book.label}</button>` : ''}</div>`;
