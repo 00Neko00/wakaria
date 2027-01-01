@@ -1,0 +1,23 @@
+// Reefwake levels made by rules: 1000 for Easy, Normal and Hard. Seven waters take turns; the light of the day is long enough for a slow swimmer.
+var REEFLV = (() => {
+  const { rng, clamp } = BG, SPEED = [1, 1.6, 2.6];
+  // new things, and the Easy level where each one starts (sooner on Normal and Hard)
+  const NEW = [['friends', 22], ['gold', 34], ['flow', 48], ['murk', 70], ['snakes', 95], ['swift', 130], ['thin', 175], ['night', 230], ['bells', 300], ['pack', 400], ['storm', 540]], at = (k, di) => { const n = NEW.find(v => v[0] === k)[1]; return di === 0 ? n : Math.max(2, Math.round((n - 18) / SPEED[di])); };
+  const WORD = {
+    friends: ['This garden wants friends. Bring lost fish to it.', 'Taman ini mahu kawan. Bawa ikan yang sesat ke sini.'], gold: ['Golden shrimp! One bite fills you a lot.', 'Udang emas! Satu gigitan sangat mengenyangkan.'], flow: ['Strong current today.', 'Arus kuat hari ini.'], murk: ['The water is cloudy. Look carefully.', 'Air keruh. Tengok baik-baik.'], snakes: ['Sea snakes everywhere!', 'Banyak ular laut!'], swift: ['Fast hunters! Hide quickly.', 'Pemburu laju! Cepat sembunyi.'],
+    thin: ['Little food today. Look for it.', 'Makanan sedikit hari ini. Carilah.'], night: ['Night water. You carry a small light.', 'Air malam. Anda membawa cahaya kecil.'], bells: ['So many jellyfish!', 'Banyaknya obor-obor!'], pack: ['A big family of hunters.', 'Sekumpulan besar pemburu.'], storm: ['A storm above. Cloudy water and strong current.', 'Ribut di atas. Air keruh dan arus kuat.']
+  };
+  const PLACE = [['Sunny Reef', 'Terumbu cerah'], ['Rainforest River', 'Sungai hutan'], ['Midnight Water', 'Air tengah malam'], ['Kelp Forest', 'Hutan kelpa'], ['Sunken City', 'Kota tenggelam'], ['Warm Vents', 'Kawah panas'], ['Ice Sea', 'Laut ais']], TURN = [0, 4, 1, 5, 2, 6, 3], PART = [['near', 'dekat'], ['far', 'jauh'], ['deep', 'dalam']];
+  const worldOf = num => TURN[Math.floor(num / 50) % 7];
+  function make(di, num) {
+    const r = rng(num * 7793 + di * 60017 + 5), e = Math.pow(num / 999, .7), pick = a => a[Math.floor(r() * a.length)], has = k => num >= at(k, di), fresh = NEW.find(v => at(v[0], di) === num)?.[0], boss = num % 10 === 9, world = worldOf(num), dim = world === 2 || world === 5, w0 = [0, .12, .25][di];
+    const L = NEW.map(v => v[0]).filter(has), tw = fresh ? [fresh] : []; const want = fresh ? 1 : (r() < .55 + e * .4 ? 1 : 0) + (r() < e * .7 + w0 ? 1 : 0) + (di === 2 && r() < e * .6 ? 1 : 0); for (let i = 0; i < 14 && tw.length < want && L.length; i++) { const k = pick(L); if (tw.includes(k) || (k === 'night' && dim) || (k === 'storm' && (dim || world === 6)) || (k === 'murk' && (dim || tw.includes('storm') || tw.includes('night'))) || (k === 'storm' && tw.some(q => /flow|murk|night/.test(q))) || (k === 'flow' && (world === 1 || tw.includes('storm'))) || (k === 'thin' && tw.includes('friends') && di < 2)) continue; tw.push(k); }
+    const T = k => tw.includes(k), g = clamp(3 + Math.floor(e * 1.7 + r() * .8 + (boss ? .7 : 0)), 3, 5), hunters = clamp(1 + Math.floor(e * [1.6, 2.2, 2.8][di] + r() * .7 + w0) + (T('pack') ? 1 : 0), 1, 5), river = world === 1;
+    const jelly = river ? 0 : clamp(Math.round(r() * (2 + e * 4) + (T('bells') ? 5 : 0)), 0, 9), lurk = clamp(1 + Math.floor(r() * 1.4 + e * [1.6, 2.2, 2.8][di]), 1, 5), snake = T('snakes') ? 2 + (e > .5 ? 1 : 0) + (di === 2 ? 1 : 0) : r() < .2 + e * .3 && world === 0 ? 1 : 0;
+    return { world, seed: 1000 + Math.floor(r() * 80000), g, hunters, jelly, lurk, bird: !dim && r() < .75 ? 1 : 0, snake, shy: num < 3 ? 1 : 0, tw, cd: clamp([12.5, 9.5, 7.5][di] - e * [3, 4, 4][di] - (T('swift') ? 1 : 0), 3.2, 11), aim: clamp([1.15, 1.05, .95][di] - e * .12 - (T('swift') ? .14 : 0), .68, 1.2), need: [.95, 1.1, 1.25][di] + e * [.2, .25, .3][di], fr: T('friends') ? 2 + Math.floor(e * 2 + di * .7) : 0, time: Math.round((70 + g * [50, 45, 40][di]) * [1.05, .84, .68][di] * (1 - e * .10) * (1 + (T('thin') ? .18 : 0) + (T('friends') ? .15 : 0) + (T('flow') || T('storm') ? .08 : 0) + hunters * .03 + (world === 6 ? .16 : 0))), news: fresh, n: '' };
+  }
+  const map = { per: 50, name: c => { const m = +(BG.api.loadFor('app', 'lang', 'en') === 'ms'); return PLACE[TURN[c % 7]][m] + ', ' + PART[Math.floor(c / 7)][m]; }, col: c => ['#ff7a6a', '#6fae3c', '#6a7aff', '#e0a030', '#2fa898', '#e0582a', '#5aa8e0'][TURN[c % 7]] };
+  // the place of a level: the first visit to each water has a comic page, and its last level tells of the next one
+  const placeOf = num => { const c = Math.floor(num / 50), k = num % 50 === 49 && num < 999; return { id: TURN[c % 7], last: k && c < 7, next: k ? PLACE[TURN[(c + 1) % 7]][+(BG.api.loadFor('app', 'lang', 'en') === 'ms')] : '' }; };
+  return { NEW, WORD, at, make, map, placeOf };
+})();

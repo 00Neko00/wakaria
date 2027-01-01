@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wakaria</title>
+<meta name="claude:search" content="Wakaria, a game app with six original games in one place: Reefwake, a lifelike 3D underwater adventure where a baby fish eats, grows and wakes coral reefs, a sunken city, warm vents, an ice sea and more, with comic pages that tell the story, with 1000 levels each in Easy, Normal and Hard; Lanternroot, a scary night rainforest word game in English or Malay with ghosts from Asia and the West, with 1000 levels each in Easy, Normal and Hard; Wildspring, a rainforest physics game where lifelike animals spring from a vine to break traps and free caged animals, with 1000 levels each in Easy, Normal and Hard; Kampung Paws, a cute cartoon cat game where neighbour cats visit and ask for food, a brush, a bath or a toy in 1000 levels each of Easy, Normal and Hard, and where you raise your own cat in a Malaysian kampung house; Monsoon Depot, a lifelike hidden object game in an old hill railway station in the rain, where cartoon cats ask for their lost things, in English or Malay, with 1000 levels each in Easy, Normal and Hard; and Rainwhisker, a cartoon 3D cat adventure where Snowy walks, jumps and climbs home through a rainy town and scares off troublemakers with a claw, with 1000 levels each in Easy, Normal and Hard. Every win in any game pays the same coins, which buy 28 costumes that show in all six games and give small powers. Every game opens with a short comic and a step-by-step guide. Mouse, keyboard or touch. Also called an arcade, casual games or mini games.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main id="menu">
+  <header>
+    <h1>Wakaria</h1>
+    <p>Pick a game and play.</p>
+    <button id="shopb" type="button"></button>
+    <button id="acctb" type="button" hidden></button>
+    <button class="snd" type="button">Sound on</button>
+  </header>
+  <div id="posters"></div>
+  <section id="soon" aria-label="Coming soon"><h2>Coming soon</h2><ul>
+    <li><b>Sleeper carriage</b>The next place in Monsoon Depot.</li>
+  </ul></section>
+  <footer>Works with mouse, keyboard and touch. Your scores, levels, coins and costumes are saved on this device. Coins come only from playing, never from real money.</footer>
+</main>
+<section id="acct" hidden></section>
+<section id="shop" hidden aria-label="Costumes"></section>
+<section id="stage" hidden aria-label="Game">
+  <canvas id="gl"></canvas>
+  <canvas id="cv"></canvas>
+  <div id="bar">
+    <button id="home" type="button">Games</button>
+    <div id="wear" hidden></div>
+    <div id="hud"></div>
+    <button id="pause" type="button">Pause</button>
+  </div>
+  <div id="toast" role="status"></div>
+  <div id="touch"></div>
+  <div id="over" hidden><div id="panel" role="dialog" aria-modal="true"></div></div>
+</section>
+<script src="js/core.js"></script>
+<script src="js/art.js"></script>
+<script src="js/tooncat.js"></script>
+<script src="js/wear.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/cloudkey.js"></script>
+<script src="js/account.js"></script>
+<script src="js/manga.js"></script>
+<script src="js/tales.js"></script>
+<script src="js/tales_rainwhisker.js"></script>
+<script src="js/sea.js"></script>
+<script src="js/tide.js"></script>
+<script src="js/reeflev.js"></script>
+<script src="js/reef.js"></script>
+<script src="js/words.js"></script>
+<script src="js/jungle.js"></script>
+<script src="js/beast.js"></script>
+<script src="js/sculpt.js"></script>
+<script src="js/ghosts.js"></script>
+<script src="js/ghosts2.js"></script>
+<script src="js/ghosts3.js"></script>
+<script src="js/ghostpics.js"></script>
+<script src="js/spiritpics.js"></script>
+<script src="js/spiritpics2.js"></script>
+<script src="js/spirits.js"></script>
+<script src="js/spirits2.js"></script>
+<script src="js/spirits3.js"></script>
+<script src="js/dread.js"></script>
+<script src="js/lanternlev.js"></script>
+<script src="js/lantern.js"></script>
+<script src="js/wildkit.js"></script>
+<script src="js/wildlife.js"></script>
+<script src="js/wildfriends.js"></script>
+<script src="js/wildset.js"></script>
+<script src="js/wildseed.js"></script>
+<script src="js/wildlev.js"></script>
+<script src="js/wild.js"></script>
+<script src="js/pawscat.js"></script>
+<script src="js/pawsmove.js"></script>
+<script src="js/pawsset.js"></script>
+<script src="js/pawsview.js"></script>
+<script src="js/pawstext.js"></script>
+<script src="js/meow.js"></script>
+<script src="js/pawsvoice.js"></script>
+<script src="js/pawrules.js"></script>
+<script src="js/pawdaypics.js"></script>
+<script src="js/pawday.js"></script>
+<script src="js/paws.js"></script>
+<script src="js/depottext.js"></script>
+<script src="js/deplev.js"></script>
+<script src="js/depot.js"></script>
+<script src="js/raincat.js"></script>
+<script src="js/rainrig.js"></script>
+<script src="js/rainworld.js"></script>
+<script src="js/raindraw.js"></script>
+<script src="js/rainart.js"></script>
+<script src="js/rainfoes.js"></script>
+<script src="js/rainwear.js"></script>
+<script src="js/rain.js"></script>
+<script>BG.boot()</script>
+</body>
+</html>
