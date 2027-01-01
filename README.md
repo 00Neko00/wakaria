@@ -13,4 +13,6 @@ Six original games on one website, in English and Malay. Open `index.html` in a 
 
 Guests can play Reefwake and Kampung Paws; a free account opens all six games. Play as a guest and your scores, levels, coins and costumes stay on your own device. Make a free account and they are saved online too, so you can go on with the same game on another device. Nothing costs real money.
 
+Press **Get the app** on the website to install Wakaria on Android, iPhone, Windows or Mac. It can also play without internet.
+
 The licences of the word lists and code libraries are in `licenses/`.

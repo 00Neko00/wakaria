@@ -322,7 +322,7 @@ return {
       b.onpointerenter = b.onfocus = () => { hover = i; };
       const c = b.querySelector('canvas'); pc.push({ g, cv: c, c: c.getContext('2d') }); return b;
     }));
-    $('.snd').textContent = A.on ? 'Sound on' : 'Sound off'; $('.snd').onclick = toggle; WEAR.first(); SHOP.menu(); SAGA.menu(); $('#shopb').onclick = () => { wake(); sfx.tap(); SHOP.open(posters); }; ACCOUNT.boot(); HELLO.boot();
+    $('.snd').textContent = A.on ? 'Sound on' : 'Sound off'; $('.snd').onclick = toggle; WEAR.first(); SHOP.menu(); SAGA.menu(); $('#shopb').onclick = () => { wake(); sfx.tap(); SHOP.open(posters); }; ACCOUNT.boot(); GETAPP.boot(); HELLO.boot();
     $('#home').onclick = () => def?.levels && /play|pause|end/.test(state) ? levels() : home(); $('#pause').onclick = pause;
     const h = location.hash.slice(1); if (games.some(g => g.id === h)) show(h); else posters();
     BG.posters = posters; BG.sndText = () => { const m = get('app', 'lang', 'en') === 'ms'; $('.snd').textContent = A.on ? (m ? 'Bunyi hidup' : 'Sound on') : (m ? 'Bunyi mati' : 'Sound off'); }; BG.sndText();

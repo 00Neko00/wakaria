@@ -335,3 +335,5 @@ button:focus-visible,.poster:focus-visible{outline:4px solid #1f1b2e;outline-off
 .tg{display:inline-block;font-size:14px;line-height:1;border-radius:999px;padding:5px 10px;margin:5px 0 3px;background:#1f1b2e;color:#fff}.tg.go{background:#fff;color:#1f1b2e}
 #saga .lks{display:block}
 @media(max-width:760px){.lkt{left:9px;top:9px;font-size:13px;padding:7px 10px 7px 8px;gap:5px}.lkt svg{width:16px;height:16px}}
+#menu header{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#menu header h1{flex:1 0 100%}#menu header p{flex:1 1 240px}#appb{background:#fff;color:#1f1b2e;white-space:nowrap}#appb.new{background:#ff5a3c}@media(max-width:760px){#menu header p{flex:1 0 100%}#menu header button{order:2;font-size:15px;padding:0 11px}}
+.ab ol{margin:0;padding:0;list-style:none;counter-reset:n;display:grid;gap:10px}.ab li{counter-increment:n;display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center;font-size:16.5px;line-height:1.35;font-weight:700}.ab li:before{content:counter(n);width:34px;height:34px;border-radius:50%;background:#ffc832;display:grid;place-items:center;font-weight:900}
