@@ -15,7 +15,7 @@ const ACCOUNT = (() => {
     for (const g of new Set([...Object.keys(o), ...Object.keys(n)])) { if (g === '_t') { r._t = n._t; continue; } const x = n[g], y = o[g]; if (!obj(x) || !obj(y)) { r[g] = x ?? y; continue; } r[g] = { ...y, ...x };
       for (const k in y) { const p = x[k], q = y[k]; if (p === undefined) continue;
         if (g === 'shop' && k === 'v') { WEAR.up(p); WEAR.up(q); const m = (p.all || 0) >= (q.all || 0) ? p : q; r[g].v = { ...m, own: [...new Set([...(p.own || []), ...(q.own || [])])], on: p.on ?? null, v: 2 }; }
-        else if ((g === 'saga' || /^(stars|best|seen)/.test(k)) && obj(p) && obj(q)) r[g][k] = best(p, q); else if (/^(open|best|tale|claw|v2)/.test(k) && typeof p === 'number' && typeof q === 'number') r[g][k] = Math.max(p, q);
+        else if ((g === 'saga' || /^(stars|best|seen)/.test(k) || g === 'rainwhisker' && /^(cats|catQ|purrs)$/.test(k)) && obj(p) && obj(q)) r[g][k] = best(p, q); else if (/^(open|best|tale|claw|v2)/.test(k) && typeof p === 'number' && typeof q === 'number') r[g][k] = Math.max(p, q);
         else if (k !== 'state' && Array.isArray(p) && Array.isArray(q) && p.concat(q).every(v => typeof v !== 'object')) r[g][k] = [...new Set([...q, ...p])]; else if (/^(words|ghost|book)/.test(k) && obj(p) && obj(q)) r[g][k] = best(q, p); } }
     return r; };
   const played = m => !!m && Object.keys(m).some(g => g !== 'app' && g !== '_t' && obj(m[g]) && (Object.keys(m[g]).some(k => /^stars/.test(k) && Object.keys(m[g][k] || {}).length) || g === 'shop' && m[g].v?.own?.length || m[g].state));
