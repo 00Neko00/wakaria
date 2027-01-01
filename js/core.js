@@ -254,15 +254,16 @@ async function play(o) {
     try { for (const l of need) await script(l[0]); } catch { if (def === d) { panel('<h2>Could not load</h2><p>Check your internet connection, then try again.</p><div class="row"><button class="go" id="ag">Try again</button></div>'); $('#ag').onclick = () => play(o); } return; }
     if (def !== d || state !== 'load') return;
   }
-  hide(); WEAR.start(); $('#pause').hidden = false; $('#home').textContent = d.levels ? (ms() ? 'Peta' : 'Levels') : 'Games';
+  hide(); WEAR.start(); $('#pause').hidden = false; $('#pause').textContent = ms() ? 'Jeda' : 'Pause'; $('#home').textContent = d.levels ? (ms() ? 'Peta' : 'Levels') : 'Games';
   try { cur = d.create(api, o); } catch (e) { console.error(e); panel('<h2>This game could not start</h2><p>Your device may not support its graphics. The other games should still work.</p>'); state = 'intro'; return; }
   state = 'play'; music(d.music);
 }
+const snd = () => A.on ? (ms() ? 'Bunyi hidup' : 'Sound on') : (ms() ? 'Bunyi mati' : 'Sound off');
 function pause() {
   if (state !== 'play') return; state = 'pause';
-  panel(`<h2>Paused</h2><div class="opts">${picker()}${extra(1)}</div><p class="how">${how()}</p>${def.story ? `<div class="tale"><button type="button" class="soft" data-t="guide">${ms() ? 'Cara bermain' : 'How to play'}</button></div>` : ''}<div class="row"><button class="go" id="re">Keep playing</button><button class="soft" id="ag">Start again</button><button class="soft" id="so">${A.on ? 'Sound on' : 'Sound off'}</button>${def.levels ? `<button class="soft" id="lv">${ms() ? 'Peta' : 'Levels'}</button>` : ''}<button class="soft" id="mn">All games</button></div>`);
+  panel(`<h2>${ms() ? 'Jeda' : 'Paused'}</h2><div class="opts">${picker()}${extra(1)}</div><p class="how">${how()}</p>${def.story ? `<div class="tale"><button type="button" class="soft" data-t="guide">${ms() ? 'Cara bermain' : 'How to play'}</button></div>` : ''}<div class="row"><button class="go" id="re">${ms() ? 'Sambung main' : 'Keep playing'}</button><button class="soft" id="ag">${ms() ? 'Mula semula' : 'Start again'}</button><button class="soft" id="so">${snd()}</button>${def.levels ? `<button class="soft" id="lv">${ms() ? 'Peta' : 'Levels'}</button>` : ''}<button class="soft" id="mn">${ms() ? 'Semua permainan' : 'All games'}</button></div>`);
   wirePicker(); wireExtra(); wireTale(() => { state = 'play'; pause(); }); $('#re').onclick = resume; $('#ag').onclick = () => play(opt); $('#mn').onclick = home; if (def.levels) $('#lv').onclick = levels;
-  $('#so').onclick = e => { toggle(); e.target.textContent = A.on ? 'Sound on' : 'Sound off'; };
+  $('#so').onclick = e => { toggle(); e.target.textContent = snd(); };
   $('#re').focus({ preventScroll: true });
 }
 const resume = () => { hide(); state = 'play'; last = performance.now(); };
