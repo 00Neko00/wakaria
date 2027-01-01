@@ -131,14 +131,14 @@ const api = {
     const lvl = def.levels && !opt.endless, was = lvl && get(def.id, dk('stars'), {})[opt.level] || 0, paid = r.win ? WEAR.pay(def.id, r.stars ?? 2, was, DF.findIndex(d => d[0] === (opt.diff || diff())), lvl ? opt.level : -1) : null; if (paid && r.foes) { paid.foes = r.foes * 3; paid.total += paid.foes; WEAR.give(paid.foes); } if (lvl && !r.win) { const f = get(def.id, dk('fails'), {}); f[opt.level] = (f[opt.level] || 0) + 1; set(def.id, dk('fails'), f); }
     if (lvl && r.win) { const s = get(def.id, dk('stars'), {}); s[opt.level] = Math.max(s[opt.level] || 0, r.stars || 1); set(def.id, dk('stars'), s); set(def.id, dk('open'), Math.max(get(def.id, dk('open'), 0), opt.level + 1)); }
     const fmt = def.fmt || (n => n.toLocaleString('en')), n = def.levels?.length, more = r.win && lvl && opt.level + 1 < n, skip = def.map && lvl && !r.win && opt.level + 1 < n && !get(def.id, dk('stars'), {})[opt.level] && (get(def.id, dk('fails'), {})[opt.level] || 0) >= 3;
-    const pl = r.win && lvl && def.places && def.placeOf?.(opt.level), hint = pl?.last && def.places[pl.id]?.hint, here = pl?.last && pl.next; const mine = def, sess = cur; if (r.win) WOW.boom(def.id, r.stars ?? 2);
+    const pl = r.win && lvl && def.places && def.placeOf?.(opt.level), hint = pl?.last && def.places[pl.id]?.hint, here = pl?.last && pl.next; const sg = r.win && lvl ? SAGA.won(def.id) : null; if (sg) sg.from = def.id; const mine = def, sess = cur; if (r.win) WOW.boom(def.id, r.stars ?? 2);
     setTimeout(() => {
       if (cur !== sess || def !== mine) return;
-      panel(`<h2>${r.title}</h2>${r.stars != null ? `<div class="stars">${star(r.stars, 3)}</div>` : ''}${r.score != null ? `<div class="score">${fmt(r.score)}</div>` : ''}<p class="tx">${r.text || ''}${r.score != null ? (better && old !== null ? (ms() ? ' Rekod baru!' : ' New best!') : ` ${ms() ? 'Terbaik' : 'Best'}: ${fmt(better ? r.score : old)}.`) : ''}</p>${paid ? payLine(paid) : ''}${hint ? `<p class="hint">${hint[+ms()]}</p>` : ''}
-      <div class="row">${more ? '<button class="go" id="nx">' + (here ? (ms() ? 'Ke ' : 'Go to ') + here : ms() ? 'Seterusnya' : 'Next level') + '</button>' : ''}<button class="${more ? 'soft' : 'go'}" id="ag">${r.win === false ? (ms() ? 'Cuba lagi' : 'Try again') : (ms() ? 'Main lagi' : 'Play again')}</button>${skip ? '<button class="soft" id="sk">' + (ms() ? 'Langkau' : 'Skip this level') + '</button>' : ''}<button class="soft" id="mn">${n ? (ms() ? 'Peta' : 'Levels') : (ms() ? 'Semua permainan' : 'All games')}</button></div>`, r.win);
+      panel(`<h2>${r.title}</h2>${r.stars != null ? `<div class="stars">${star(r.stars, 3)}</div>` : ''}${r.score != null ? `<div class="score">${fmt(r.score)}</div>` : ''}<p class="tx">${r.text || ''}${r.score != null ? (better && old !== null ? (ms() ? ' Rekod baru!' : ' New best!') : ` ${ms() ? 'Terbaik' : 'Best'}: ${fmt(better ? r.score : old)}.`) : ''}</p>${paid ? payLine(paid) : ''}${sg ? SAGA.html(sg, ms()) : hint ? `<p class="hint">${hint[+ms()]}</p>` : ''}
+      <div class="row">${more ? '<button class="go" id="nx">' + (here ? (ms() ? 'Ke ' : 'Go to ') + here : ms() ? 'Seterusnya' : 'Next level') + '</button>' : ''}<button class="${more ? 'soft' : 'go'}" id="ag">${r.win === false ? (ms() ? 'Cuba lagi' : 'Try again') : (ms() ? 'Main lagi' : 'Play again')}</button>${sg ? `<button class="nxg" id="ng">${ms() ? 'Cerita: ' : 'Story: '}${games.find(g => g.id === sg.to).name}</button>` : ''}${skip ? '<button class="soft" id="sk">' + (ms() ? 'Langkau' : 'Skip this level') + '</button>' : ''}<button class="soft" id="mn">${n ? (ms() ? 'Peta' : 'Levels') : (ms() ? 'Semua permainan' : 'All games')}</button></div>`, r.win);
       if (r.win) WOW.show(r.stars, r.score, fmt, paid);
       if (skip) $('#sk').onclick = () => { set(def.id, dk('open'), Math.max(get(def.id, dk('open'), 0), opt.level + 1)); play({ level: opt.level + 1 }); };
-      if (more) $('#nx').onclick = () => play({ level: opt.level + 1 });
+      if (sg) $('#ng').onclick = () => go2(sg.to); if (more) $('#nx').onclick = () => play({ level: opt.level + 1 });
       $('#ag').onclick = () => play(opt); $('#mn').onclick = () => n ? levels() : home();
       $('#panel .go').focus({ preventScroll: true });
     }, r.wait ?? 700);
@@ -244,11 +244,12 @@ let redraw = null;
 // full screen and sideways lock where the browser allows it; the turned view covers the rest
 const wideOn = () => { if (!def?.wide || !coarse() || document.fullscreenElement) return; try { document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } catch {} };
 const wideOff = () => { try { screen.orientation?.unlock?.(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {} };
+const go2 = id => { wake(); sfx.tap(); if (location.hash.slice(1) === id) show(id); else location.hash = id; };
 async function play(o) {
   wake(); sfx.tap(); wideOn(); const d = def;
   const pl = d.places && !o.endless && d.placeOf?.(o.level ?? 0), sheet = pl && d.places[pl.id]; if (sheet?.pages && window.COMIC && !get(d.id, 'seen', {})[pl.id]) { stop(); hide(); state = 'intro'; music(null); COMIC.open(d, sheet.pages, () => [W, H], () => rot, () => { set(d.id, 'seen', { ...get(d.id, 'seen', {}), [pl.id]: 1 }); if (def === d) play(o); }); return; }
   stop(); if (d.diffs) o = { ...o, diff: o.diff || diff() }; opt = o; state = 'load';
-  const need = d.lib ? [[d.lib, d.libName], ...(d.libs || [])].filter(l => !window[l[1]]) : [];
+  const need = d.lib ? [[d.lib, d.libName], ...(d.libs || []), ...(d.more?.(o) || [])].filter(l => !window[l[1]]) : [];
   if (need.length) {
     panel('<h2>Loading</h2><p>Getting the game ready.</p>');
     try { for (const l of need) await script(l[0]); } catch { if (def === d) { panel('<h2>Could not load</h2><p>Check your internet connection, then try again.</p><div class="row"><button class="go" id="ag">Try again</button></div>'); $('#ag').onclick = () => play(o); } return; }
@@ -266,9 +267,9 @@ function pause() {
   $('#re').focus({ preventScroll: true });
 }
 const resume = () => { hide(); state = 'play'; last = performance.now(); };
-const toggle = () => { A.on = !A.on; set('app', 'sound', A.on); wake(); $('.snd').textContent = A.on ? 'Sound on' : 'Sound off'; sfx.tap(); };
+const toggle = () => { A.on = !A.on; set('app', 'sound', A.on); wake(); BG.sndText(); sfx.tap(); };
 const show = id => { const g = games.find(g => g.id === id); if (!g) return home(); if (def === g && state !== 'menu') return; def = g; $('#menu').hidden = true; $('#stage').hidden = false; document.title = g.name; size(); intro(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); };
-const home = () => { wideOff(); stop(); state = 'menu'; def = null; music(null); hide(); $('#stage').hidden = true; $('#menu').hidden = false; document.title = 'Wakaria'; if (location.hash) location.hash = ''; posters(); SHOP.menu(); ACCOUNT.menu(); };
+const home = () => { wideOff(); stop(); state = 'menu'; def = null; music(null); hide(); $('#stage').hidden = true; $('#menu').hidden = false; document.title = 'Wakaria'; if (location.hash) location.hash = ''; posters(); SHOP.menu(); SAGA.menu(); ACCOUNT.menu(); HELLO.menu(); };
 function frame(t) {
   if (state === 'menu') return;
   raf = requestAnimationFrame(frame);
@@ -284,7 +285,7 @@ function posters() {
   if (!calm) { cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
 }
 let hover = 0, odd = 0;
-function tick(t) { if (state !== 'menu') return; raf = requestAnimationFrame(tick); if (odd ^= 1) return; pc.forEach((p, i) => { if ((i === 0 && scrollY < p.h) || i === hover) p.g.poster(p.c, p.w, p.h, 1 + t / 1000); }); }
+function tick(t) { if (state !== 'menu') return; raf = requestAnimationFrame(tick); if (odd ^= 1) return; pc.forEach((p, i) => { if (p.w && !HELLO.on) if ((i === 0 && scrollY < p.h) || i === hover) p.g.poster(p.c, p.w, p.h, 1 + t / 1000); }); }
 
 const pt = e => ({ x: rot ? e.clientY : e.clientX, y: rot ? innerWidth - e.clientX : e.clientY, id: e.pointerId, touch: e.pointerType !== 'mouse' });
 cv.addEventListener('pointerdown', e => { wake(); if (state !== 'play') return; if (e.pointerType === 'mouse' && api.ctl === 'keys') return wrong(); try { cv.setPointerCapture(e.pointerId); } catch {} cur.down?.(pt(e)); });
@@ -309,7 +310,7 @@ return {
   onsave: null, dump: () => mem, swap: o => { mem = o; mem._t ||= Date.now(); try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch {} keepNow(); },
   save: set, raw: (id, k) => mem[id]?.[k], comicLang: (d, v) => { set(d.option ? d.id : 'app', 'lang', v); }, add: g => { const t = window.TALE?.all[g.id]; if (t) { g.story = t.story; g.guide = t.guide; g.places = t.places; } games.push(g); }, games, Parts, clamp, lerp, rand, pick, rng, mix, circle, rr, poly, grad, glow, eyes, api,
   lang: () => get(def?.option ? def.id : 'app', 'lang', get('app', 'lang', 'en')), setLang: v => set(def?.option ? def.id : 'app', 'lang', v),
-  get state() { return state; }, get cur() { return cur; },
+  goto: id => go2(id), get state() { return state; }, get cur() { return cur; },
   async boot() {
     await heal; A.on = get('app', 'sound', true); ctl = get('app', 'ctl', 'mouse') === 'keys' ? 'keys' : 'mouse';
     $('#posters').append(...games.map((g, i) => {
@@ -319,9 +320,10 @@ return {
       b.onpointerenter = b.onfocus = () => { hover = i; };
       const c = b.querySelector('canvas'); pc.push({ g, cv: c, c: c.getContext('2d') }); return b;
     }));
-    $('.snd').textContent = A.on ? 'Sound on' : 'Sound off'; $('.snd').onclick = toggle; WEAR.first(); SHOP.menu(); $('#shopb').onclick = () => { wake(); sfx.tap(); SHOP.open(posters); }; ACCOUNT.boot();
+    $('.snd').textContent = A.on ? 'Sound on' : 'Sound off'; $('.snd').onclick = toggle; WEAR.first(); SHOP.menu(); SAGA.menu(); $('#shopb').onclick = () => { wake(); sfx.tap(); SHOP.open(posters); }; ACCOUNT.boot(); HELLO.boot();
     $('#home').onclick = () => def?.levels && /play|pause|end/.test(state) ? levels() : home(); $('#pause').onclick = pause;
     const h = location.hash.slice(1); if (games.some(g => g.id === h)) show(h); else posters();
+    BG.posters = posters; BG.sndText = () => { const m = get('app', 'lang', 'en') === 'ms'; $('.snd').textContent = A.on ? (m ? 'Bunyi hidup' : 'Sound on') : (m ? 'Bunyi mati' : 'Sound off'); }; BG.sndText();
   }
 };
 })();

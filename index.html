@@ -3,20 +3,23 @@
 <head>
 <meta charset="utf-8">
 <title>Wakaria</title>
-<meta name="claude:search" content="Wakaria, a game app with six original games in one place: Reefwake, a lifelike 3D underwater adventure where a baby fish eats, grows and wakes coral reefs, a sunken city, warm vents, an ice sea and more, with comic pages that tell the story, with 1000 levels each in Easy, Normal and Hard; Lanternroot, a scary night rainforest word game in English or Malay with ghosts from Asia and the West, with 1000 levels each in Easy, Normal and Hard; Wildspring, a rainforest physics game where lifelike animals spring from a vine to break traps and free caged animals, with 1000 levels each in Easy, Normal and Hard; Kampung Paws, a cute cartoon cat game where neighbour cats visit and ask for food, a brush, a bath or a toy in 1000 levels each of Easy, Normal and Hard, and where you raise your own cat in a Malaysian kampung house; Monsoon Depot, a lifelike hidden object game in an old hill railway station in the rain, where cartoon cats ask for their lost things, in English or Malay, with 1000 levels each in Easy, Normal and Hard; and Rainwhisker, a cartoon 3D cat adventure where Snowy walks, jumps and climbs home through a rainy town and scares off troublemakers with a claw, with 1000 levels each in Easy, Normal and Hard. Every win in any game pays the same coins, which buy 28 costumes that show in all six games and give small powers. Every game opens with a short comic and a step-by-step guide. Mouse, keyboard or touch. Also called an arcade, casual games or mini games.">
+<meta name="claude:search" content="Wakaria, a game app with six original games in one place: Reefwake, a lifelike 3D underwater adventure where a baby fish eats, grows and wakes coral reefs, a sunken city, warm vents, an ice sea and more, with comic pages that tell the story, with 1000 levels each in Easy, Normal and Hard; Lanternroot, a scary night rainforest word game in English or Malay with ghosts from Asia and the West, with 1000 levels each in Easy, Normal and Hard; Wildspring, a rainforest physics game where lifelike animals spring from a vine to break traps and free caged animals, with 1000 levels each in Easy, Normal and Hard; Kampung Paws, a cute cartoon cat game where neighbour cats visit and ask for food, a brush, a bath or a toy in 1000 levels each of Easy, Normal and Hard, and where you raise your own cat in a Malaysian kampung house; Monsoon Depot, a lifelike hidden object game in an old hill railway station in the rain, where cartoon cats ask for their lost things, in English or Malay, with 1000 levels each in Easy, Normal and Hard; and Rainwhisker, a cartoon 3D cat adventure where Snowy walks, jumps and climbs home through a rainy town and scares off troublemakers with a claw, with 1000 levels each in Easy, Normal and Hard. Every win in any game pays the same coins, which buy 28 costumes that show in all six games and give small powers. A welcome page explains the games, and one story with chapters leads from game to game. Every game opens with a short comic and a step-by-step guide. Mouse, keyboard or touch. Also called an arcade, casual games or mini games.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito:wght@600;800;900&display=swap">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+<section id="hello" hidden aria-label="Welcome to Wakaria"></section>
 <main id="menu">
   <header>
     <h1>Wakaria</h1>
     <p>Pick a game and play.</p>
     <button id="shopb" type="button"></button>
     <button id="acctb" type="button" hidden></button>
+    <button id="hellob" type="button">About</button>
     <button class="snd" type="button">Sound on</button>
   </header>
+  <section id="saga" aria-label="Story"></section>
   <div id="posters"></div>
   <section id="soon" aria-label="Coming soon"><h2>Coming soon</h2><ul>
     <li><b>Sleeper carriage</b>The next place in Monsoon Depot.</li>
@@ -42,9 +45,12 @@
 <script src="js/art.js"></script>
 <script src="js/tooncat.js"></script>
 <script src="js/wear.js"></script>
+<script src="js/wearpics.js"></script>
 <script src="js/shop.js"></script>
 <script src="js/cloudkey.js"></script>
 <script src="js/account.js"></script>
+<script src="js/saga.js"></script>
+<script src="js/hello.js"></script>
 <script src="js/manga.js"></script>
 <script src="js/tales.js"></script>
 <script src="js/tales_rainwhisker.js"></script>
