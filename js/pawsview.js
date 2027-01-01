@@ -9,7 +9,7 @@ const PAWVIEW = (T3, Rn) => {
   const over = { transparent: true, blending: T3.CustomBlending, blendSrc: T3.OneFactor, blendDst: T3.OneMinusSrcAlphaFactor, blendSrcAlpha: T3.OneFactor, blendDstAlpha: T3.OneMinusSrcAlphaFactor };
   const none = new T3.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); none.needsUpdate = true; const nocam = new T3.Camera();
   // ---- getting the pictures
-  const got = {}, wait = {}, asked = {}, script = n => asked[n] ??= new Promise((ok, no) => { if (P[n]) return ok(); const s = document.createElement('script'); s.src = `js/pawpic_${n}.js`; s.onload = ok; s.onerror = () => { s.remove(); delete asked[n]; no(); }; document.head.append(s); });
+  const got = {}, wait = {}, asked = {}, script = n => asked[n] ??= new Promise((ok, no) => { if (P[n]) return ok(); const s = document.createElement('script'); s.src = BG.ver(`js/pawpic_${n}.js`); s.onload = ok; s.onerror = () => { s.remove(); delete asked[n]; no(); }; document.head.append(s); });
   const tex = async (src, o = {}) => { const i = new Image(); i.src = src; await i.decode(); const t = new T3.Texture(i); t.flipY = false; t.generateMipmaps = !!o.mip; t.minFilter = o.mip ? T3.LinearMipmapLinearFilter : T3.LinearFilter; t.magFilter = T3.LinearFilter; t.needsUpdate = true; t.img = i; return t; };
   const places = {};
   const place = async n => { await script(n); const o = P[n], A = await Promise.all(o.pages.map(p => tex(p))), B = await tex(o.ratio), c = document.createElement('canvas'), W = c.width = 512, H = c.height = Math.max(8, Math.round(512 * o.h / o.w)), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(B.img, 0, 0, W, H); places[n] = { o, A, B, W, H, d: g.getImageData(0, 0, W, H).data }; if (dead) free(); };

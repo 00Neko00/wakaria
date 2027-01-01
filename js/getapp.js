@@ -22,11 +22,15 @@ const GETAPP = (() => {
   const open = () => { BG.api.sfx.tap(); ACCOUNT.open(view); };
   const menu = () => { const b = document.getElementById('appb'); if (!b) return; b.hidden = !on; b.textContent = fresh ? T('Update now', 'Kemas kini') : label(); b.classList.toggle('new', fresh); };
   // a new version waits until the player presses the button, leaves the app, or opens it again. It never stops a game
-  const swap = () => { if (reg?.waiting && !saving) reg.waiting.postMessage('go'); };
+  const swap = async () => { if (!reg && fresh) { try { await (await fetch(location.pathname, { cache: 'reload' })).text(); } catch {} location.reload(); return; } if (reg?.waiting && !saving) reg.waiting.postMessage('go'); };
   const look = () => { if (reg?.waiting && navigator.serviceWorker.controller) { fresh = true; menu(); if (document.hidden && BG.state === 'menu') swap(); } };
+  // the website: a browser may show an old page for some minutes. Ask the server which version is newest; take it at once at the start, later only with the button
+  const watch = () => { if (!window.BUILD) return; let last = 0, used = false; addEventListener('pointerdown', () => { used = true; }, { once: true, capture: true }); addEventListener('keydown', () => { used = true; }, { once: true, capture: true });
+    const see = async () => { last = Date.now(); let v = ''; try { const r = await fetch('version.txt?' + last, { cache: 'no-store' }); if (r.ok) v = (await r.text()).trim(); } catch {} if (!/^[0-9a-f]{16}$/.test(v) || v === window.BUILD) return; let tried = ''; try { tried = sessionStorage.getItem('wakaria-v'); sessionStorage.setItem('wakaria-v', v); } catch { tried = v; } fresh = true; if (!used && tried !== v && BG.state === 'menu' && !ACCOUNT.on) swap(); else menu(); };
+    see(); addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - last > 3e5) see(); }); setInterval(() => { if (!document.hidden) see(); }, 9e5); };
   const boot = () => { const b = document.getElementById('appb'); if (b) b.onclick = () => fresh ? (BG.api.sfx.tap(), swap()) : open(); menu(); if (!on) return;
     addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; if (ACCOUNT.on && document.querySelector('#acct .app')) ACCOUNT.open(view); }); addEventListener('appinstalled', () => { done = true; ask = null; if (ACCOUNT.on && document.querySelector('#acct .app')) ACCOUNT.open(view); });
-    if (!('serviceWorker' in navigator) || !start && !navigator.serviceWorker.controller) return; // the plain website always loads the newest files and keeps nothing extra
+    if (!('serviceWorker' in navigator) || !start && !navigator.serviceWorker.controller) { watch(); return; } // the plain website keeps nothing extra, it only looks for a newer version
     const had = !!navigator.serviceWorker.controller; let once = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !once && fresh) { once = true; location.reload(); } });
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { reg = r; look(); r.addEventListener('updatefound', () => { const w = r.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed') look(); }); }); let last = Date.now(); addEventListener('visibilitychange', () => { if (document.hidden) look(); else if (Date.now() - last > 6e5) { last = Date.now(); r.update().catch(() => {}); } }); }).catch(() => {}); };
   return { boot, menu, open, label, on, get inApp() { return inApp(); } };

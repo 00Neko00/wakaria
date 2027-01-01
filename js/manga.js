@@ -47,7 +47,7 @@ window.COMIC = (() => {
 
   let box = null, raf = 0;
   const close = () => { cancelAnimationFrame(raf); box?.remove(); box = null; for (const k in cats) delete cats[k]; };
-  const script = id => new Promise(ok => { if (pics[id]) return ok(); const s = document.createElement('script'); s.src = `js/comic_${id}.js`; s.onload = ok; s.onerror = () => { s.remove(); ok(); }; document.head.append(s); });
+  const script = id => new Promise(ok => { if (pics[id]) return ok(); const s = document.createElement('script'); s.src = BG.ver(`js/comic_${id}.js`); s.onload = ok; s.onerror = () => { s.remove(); ok(); }; document.head.append(s); });
   // d: the game. what: 'story' or 'guide'. size: () => [w, h] of the stage, turned: is the stage turned on its side
   const open = async (d, what, size, turned, done) => {
     const pg = Array.isArray(what) ? what : null; if (pg) what = 'story'; close(); const id = d.id, B = box = document.createElement('div'); B.id = 'comic'; B.innerHTML = '<canvas></canvas><p class="sr" aria-live="polite"></p><div class="ct"><button type="button" class="lg"></button><button type="button" class="sk"></button></div><button type="button" class="nx"></button><button type="button" class="bk" aria-label="Back">‹</button>'; document.getElementById('stage').append(B); const cv = B.querySelector('canvas'), c = cv.getContext('2d'), $ = s => B.querySelector(s); let W, H, page = 0, shown = 1, at = 0, t = 0, last = performance.now(), out = false;

@@ -192,7 +192,7 @@ const WOW = (() => {
 const panel = (h, keep) => { if (!keep) WOW.off(); $('#panel').innerHTML = h; $('#over').hidden = false; $('#over').scrollTop = 0; };
 const hide = () => { WOW.off(); $('#over').hidden = true; };
 const stop = () => { WOW.off(); $('#wear').hidden = true; window.COMIC?.close(); def?.book?.close?.(); try { cur?.destroy?.(); } catch (e) { console.error(e); } cur = null; $('#touch').replaceChildren(); $('#gl').style.visibility = 'hidden'; $('#hud').replaceChildren(); hudKey = ''; $('#toast').classList.remove('on'); };
-const script = src => new Promise((ok, no) => { if (document.querySelector(`[data-lib="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.dataset.lib = src; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.append(s); });
+const script = src => new Promise((ok, no) => { if (document.querySelector(`[data-lib="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = BG.ver(src); s.dataset.lib = src; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.append(s); });
 
 // the comic and the guide: shown by themselves the first time a game is opened, and by a button any time after
 const tale = (what, then) => { hide(); state = 'intro'; COMIC.open(def, what, () => [W, H], () => rot, then); };
@@ -312,6 +312,7 @@ return {
   onsave: null, dump: () => mem, swap: o => { mem = o; mem._t ||= Date.now(); try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch {} keepNow(); },
   save: set, raw: (id, k) => mem[id]?.[k], comicLang: (d, v) => { set(d.option ? d.id : 'app', 'lang', v); }, add: g => { const t = window.TALE?.all[g.id]; if (t) { g.story = t.story; g.guide = t.guide; g.places = t.places; } games.push(g); }, games, Parts, clamp, lerp, rand, pick, rng, mix, circle, rr, poly, grad, glow, eyes, api,
   lang: () => get(def?.option ? def.id : 'app', 'lang', get('app', 'lang', 'en')), setLang: v => set(def?.option ? def.id : 'app', 'lang', v),
+  ver: p => window.VER?.[p] ? p + '?v=' + window.VER[p] : p, // the website gives every file its own version number, so a browser never mixes old and new
   goto: id => go2(id), locked, locks, guest: GUEST, get state() { return state; }, get cur() { return cur; },
   async boot() {
     await heal; A.on = get('app', 'sound', true); ctl = get('app', 'ctl', 'mouse') === 'keys' ? 'keys' : 'mouse';
