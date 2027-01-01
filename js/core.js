@@ -128,7 +128,7 @@ const api = {
     if (state === 'end') return; state = 'end'; r.win ? sfx.win() : sfx.lose();
     const bk = r.key || 'best', old = get(def.id, bk, null), better = r.score != null && (old === null || (r.low ? r.score < old : r.score > old));
     if (better) set(def.id, bk, r.score);
-    const lvl = def.levels && !opt.endless, was = lvl && get(def.id, dk('stars'), {})[opt.level] || 0, paid = r.win ? WEAR.pay(def.id, r.stars ?? 2, was, DF.findIndex(d => d[0] === (opt.diff || diff())), lvl ? opt.level : -1) : null; if (paid && r.foes) { paid.foes = r.foes * 3; paid.total += paid.foes; WEAR.give(paid.foes); } if (lvl && !r.win) { const f = get(def.id, dk('fails'), {}); f[opt.level] = (f[opt.level] || 0) + 1; set(def.id, dk('fails'), f); }
+    const lvl = def.levels && !opt.endless, was = lvl && get(def.id, dk('stars'), {})[opt.level] || 0, paid = r.win ? WEAR.pay(def.id, r.stars ?? 2, was, DF.findIndex(d => d[0] === (opt.diff || diff())), lvl ? opt.level : -1) : null; if (paid && r.foes) { paid.foes = r.foes * 3; paid.total += paid.foes; WEAR.give(paid.foes, def.id); } if (lvl && !r.win) { const f = get(def.id, dk('fails'), {}); f[opt.level] = (f[opt.level] || 0) + 1; set(def.id, dk('fails'), f); }
     if (lvl && r.win) { const s = get(def.id, dk('stars'), {}); s[opt.level] = Math.max(s[opt.level] || 0, r.stars || 1); set(def.id, dk('stars'), s); set(def.id, dk('open'), Math.max(get(def.id, dk('open'), 0), opt.level + 1)); }
     const fmt = def.fmt || (n => n.toLocaleString('en')), n = def.levels?.length, more = r.win && lvl && opt.level + 1 < n;
     const pl = r.win && lvl && def.places && def.placeOf?.(opt.level), hint = pl?.last && def.places[pl.id]?.hint, here = pl?.last && pl.next; const sg = r.win && lvl ? SAGA.won(def.id) : null; if (sg) sg.from = def.id; const mine = def, sess = cur; if (r.win) WOW.boom(def.id, r.stars ?? 2);
@@ -144,8 +144,8 @@ const api = {
   }
 };
 const S = '<path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.2L12 18l-6.3 3.5L7 14.3 1.800 9.300l7.100-.9z"/>';
-// 12 pearls = 36 coins, and what the costume and the gift add
-const payLine = p => `<p class="pay"><span>${p.n} ${p.name[+ms()]} =</span>${WEAR.coin}<b data-n="${p.total}">+${p.total}</b>${p.plus || p.gift || p.foes ? `<small>${[p.plus && `${ms() ? 'kostum' : 'costume'} +${p.plus}`, p.gift && `🎁 +${p.gift}`, p.foes && `${ms() ? 'pengacau' : 'troublemakers'} +${p.foes}`].filter(Boolean).join(' · ')}</small>` : ''}</p>`;
+// 28 pearl coins, and what the costume and the gift add
+const payLine = p => `<p class="pay">${WEAR.coin(p.g)}<b data-n="${p.total}">+${p.total}</b><span>${WEAR.coinName(p.g, p.total)}</span>${p.plus || p.gift || p.foes ? `<small>${[p.plus && `${ms() ? 'kostum' : 'costume'} +${p.plus}`, p.gift && `🎁 +${p.gift}`, p.foes && `${ms() ? 'pengacau' : 'troublemakers'} +${p.foes}`].filter(Boolean).join(' · ')}</small>` : ''}</p>`;
 const star = (n, of) => Array.from({ length: of }, (_, i) => `<svg viewBox="0 0 24 24" aria-hidden="true" class="${i < n ? 'on' : ''}">${S}</svg>`).join('');
 // the win show: a burst over the game, turning light, a word that drops in, stars that fly to their place, and small things of that game raining down
 const WOW = (() => {
