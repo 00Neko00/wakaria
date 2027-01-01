@@ -200,5 +200,13 @@ TALE('monsoondepot', {
     { pic: 'g_find', ring: [.875, .912, .05], tap: [.875, .925], happy: 1, t: ['Cannot find it? Tap Help. The bell shows you the place.', 'Tak jumpa? Tekan Help. Loceng akan tunjuk tempatnya.'] },
     { pic: 'counter', ring: [.506, .62, .07], tap: [.506, .64], t: ['Station cats will ask for their things. Tap a cat to see its list. Some days we mend the lamp or the clock too.', 'Kucing-kucing stesen akan minta barang mereka. Sentuh kucing untuk lihat senarainya. Ada hari kita baiki lampu atau jam juga.'] }
   ]
+  ,places: {
+    0: { hint: ['The night train is here. All aboard! Somebody lost things in the sleeper carriage...', 'Kereta api malam sudah sampai. Semua naik! Ada barang hilang di gerabak tidur...'] },
+    1: { hint: ['Morning comes, and the train is back at the station. More bags are waiting!', 'Hari sudah pagi, dan kereta api kembali ke stesen. Banyak lagi beg menunggu!'], pages: [{ lay: '3b', p: [
+      { pic: 'r_car', cap: ['The sleeper carriage. Soft beds, warm lamps, and lost things everywhere.', 'Gerabak tidur. Katil empuk, lampu hangat, dan barang hilang di merata tempat.'], cats: [{ cat: 'snowy', pose: 'sit', x: .30, y: 1.0, s: .62, look: [.4, -.2] }], sfx: [{ t: ['CLACK CLACK', 'KELETAK KELETAK'], x: .68, y: .86, s: .11, col: '#ffe0a0' }], snd: a => { for (let i = 0; i < 4; i++) a.noise(.06, { v: .1, f: 460, at: i * .2 }); } },
+      { pic: 'r_tunnel', zoom: [.5, .45, 1.3], cats: [{ cat: 'snowy', pose: 'alert', x: .74, y: 1.02, s: .8, flip: 1, look: [-.3, -.3] }], say: [{ t: ['A tunnel! Only the lamps shine now.', 'Terowong! Hanya lampu yang menyala.'], x: .34, y: .24, w: .58, to: [.62, .48] }], snd: a => { a.noise(1.2, { v: .12, f: 200, to: 90, rise: .2 }); } },
+      { pic: 'r_car', zoom: [.3, .7, 1.5], fx: [{ k: 'speed' }], cats: [{ cat: 'snowy', pose: 'crouch', x: .22, y: 1.0, s: .8, ears: .6, look: [.6, -.2] }], sfx: [{ t: ['SWOOSH!', 'WUSSH!'], x: .46, y: .80, s: .18, col: '#ffd76a' }], say: [{ t: ['Hold tight! In a bend, the things slide to a new place!', 'Pegang kuat-kuat! Di selekoh, barang tergelincir ke tempat lain!'], x: .58, y: .26, w: .62, kind: 'shout', to: [.32, .52] }], shake: 1, snd: a => { a.noise(.6, { v: .14, f: 500, to: 1600, type: 'bandpass' }); } }
+    ] }] }
+  }
 });
 }
