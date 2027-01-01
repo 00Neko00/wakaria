@@ -1,5 +1,7 @@
 # Wakaria
 
+Play here: https://00neko00.github.io/wakaria/
+
 Six original games on one website, in English and Malay. Open `index.html` in a browser, on a computer or a phone.
 
 - **Reefwake**: hatch tiny, eat, grow and wake the reef
