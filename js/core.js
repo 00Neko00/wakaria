@@ -106,7 +106,7 @@ const picker = () => coarse() ? '' : def.ctl ? `<div class="ctl" role="group" ar
 // a game with def.diffs has three sets of levels. Easy keeps the old save names, the other two add a letter
 const DF = [['easy', 'Easy', 'Mudah', ''], ['normal', 'Normal', 'Biasa', '-n'], ['hard', 'Hard', 'Sukar', '-h']], diff = () => def.diffs ? get(def.id, 'diff', 'easy') : 'easy', dk = (k, d = opt?.diff || diff()) => k + (def.diffs ? DF.find(x => x[0] === d)?.[3] || '' : '');
 const opts = () => { const o = def.option ? [].concat(def.option) : []; return def.diffs && !o.some(x => x.key === 'diff') ? [{ key: 'diff', name: ms() ? 'Kesukaran' : 'Difficulty', vals: DF.map(d => [d[0], ms() ? d[2] : d[1]]) }, ...o] : o; };
-const extra = playing => opts().filter(o => !playing || o.key !== 'diff').map(o => { const v = get(def.id, o.key, o.vals[0][0]); return `<div class="ctl opt" role="group" aria-label="${o.name}"><b>${o.name}</b>${o.vals.map(([k, n]) => `<button type="button" data-k="${o.key}" data-o="${k}" aria-pressed="${v === k}">${n}</button>`).join('')}</div>`; }).join('');
+const extra = playing => opts().filter(o => !playing || o.key !== 'diff').map(o => { const v = get(def.id, o.key, o.vals[0][0]); return `<div class="ctl opt" role="group" aria-label="${o.name}"><b>${o.name === 'Language' && ms() ? 'Bahasa' : o.name}</b>${o.vals.map(([k, n]) => `<button type="button" data-k="${o.key}" data-o="${k}" aria-pressed="${v === k}">${n}</button>`).join('')}</div>`; }).join('');
 const wireExtra = () => $('#panel').querySelectorAll('.opt button').forEach(b => b.onclick = () => { const k = b.dataset.k; set(def.id, k, b.dataset.o); sfx.tap(); $('#panel').querySelectorAll(`.opt button[data-k="${k}"]`).forEach(o => o.setAttribute('aria-pressed', o === b)); cur?.opt?.(k, b.dataset.o); if (state === 'intro') intro(); });
 const hints = () => { for (const b of $('#touch').children) b.dataset.hint = coarse() ? '' : b.hint?.[ctl] || ''; };
 const wirePicker = () => $('#panel').querySelectorAll('.ctl:not(.opt) button').forEach(b => b.onclick = () => { ctl = b.dataset.c; set('app', 'ctl', ctl); sfx.tap(); $('#panel').querySelectorAll('.ctl:not(.opt) button').forEach(o => o.setAttribute('aria-pressed', o === b)); $('#panel .how').textContent = how(); cur?.ctl?.(ctl); hints(); });
@@ -201,7 +201,7 @@ const ms = () => get(def.option ? def.id : 'app', 'lang', 'en') === 'ms';
 const wireTale = back => $('#panel').querySelectorAll('.tale button').forEach(b => b.onclick = () => { sfx.tap(); wake(); b.dataset.t === 'shop' ? SHOP.open(back) : tale(b.dataset.t, back); });
 let only = false; const levels = () => { only = true; intro(); }; // only = show just the level map, without the game's front page
 function intro() {
-  const lvOnly = only; only = false; $('#home').textContent = 'Games';
+  const lvOnly = only; only = false; $('#home').textContent = ms() ? 'Permainan' : 'Games';
   stop(); state = 'intro'; music(null); $('#pause').hidden = true;
   if (def.story && window.COMIC && !get(def.id, 'tale', 0)) { const d = def, ok = () => { set(d.id, 'tale', 1); if (def === d) intro(); }; tale('story', () => tale('guide', ok)); return; }
   const lv = def.levels, real = get(def.id, dk('open', diff()), 0), open = ACCOUNT.admin && lv ? lv.length : real, st = get(def.id, dk('stars', diff()), {}), gr = def.groups, free = i => ACCOUNT.admin || def.allOpen || (gr ? gr.some(g => g.at === i) || st[i - 1] || st[i] : i <= open), first = lv ? (gr ? Math.max(0, lv.findIndex((_, i) => free(i) && !st[i])) : Math.min(real, lv.length - 1)) : 0;
@@ -254,7 +254,7 @@ async function play(o) {
     try { for (const l of need) await script(l[0]); } catch { if (def === d) { panel('<h2>Could not load</h2><p>Check your internet connection, then try again.</p><div class="row"><button class="go" id="ag">Try again</button></div>'); $('#ag').onclick = () => play(o); } return; }
     if (def !== d || state !== 'load') return;
   }
-  hide(); WEAR.start(); $('#pause').hidden = false; $('#pause').textContent = ms() ? 'Jeda' : 'Pause'; $('#home').textContent = d.levels ? (ms() ? 'Peta' : 'Levels') : 'Games';
+  hide(); WEAR.start(); $('#pause').hidden = false; $('#pause').textContent = ms() ? 'Jeda' : 'Pause'; $('#home').textContent = d.levels ? (ms() ? 'Peta' : 'Levels') : ms() ? 'Permainan' : 'Games';
   try { cur = d.create(api, o); } catch (e) { console.error(e); panel('<h2>This game could not start</h2><p>Your device may not support its graphics. The other games should still work.</p>'); state = 'intro'; return; }
   state = 'play'; music(d.music);
 }
