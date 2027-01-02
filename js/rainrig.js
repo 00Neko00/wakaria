@@ -25,22 +25,67 @@ vec3 lin(vec3 c){ return pow(c,vec3(2.2)); }`;
 const lightU = () => ({ aU: { value: V(.55, .62, .75) }, aD: { value: V(.22, .2, .2) }, L0: { value: V(.4, .7, .5).normalize() }, L1: { value: V(-.6, .5, -.3).normalize() }, L2: { value: V(0, .4, -1).normalize() }, C0: { value: V(1.1, .95, .8) }, C1: { value: V(.2, .3, .45) }, C2: { value: V(.3, .3, .35) }, fogC: { value: V(.1, .14, .2) }, fogK: { value: 0 } });
 const SK = `attribute vec4 bi,bw; uniform vec4 B[${NB * 3}];
 void skin(inout vec3 p,out mat3 m){ vec4 a=vec4(0.),b=vec4(0.),c=vec4(0.); for(int i=0;i<4;i++){ int k=int(bi[i]+.5)*3; a+=B[k]*bw[i]; b+=B[k+1]*bw[i]; c+=B[k+2]*bw[i]; } vec4 q=vec4(p,1.); p=vec3(dot(a,q),dot(b,q),dot(c,q)); m=transpose(mat3(a.xyz,b.xyz,c.xyz)); }`;
-const FV = `${SK} uniform float ink,zoom; uniform vec4 sq; varying vec2 u; varying vec3 bz; varying vec3 w,nn;
-void main(){ u=uv; vec3 p=position; bz=vec3(0.,p.yz); for(int i=0;i<4;i++) if(bi[i]>2.5&&bi[i]<6.5) bz.x+=bw[i]; mat3 m; skin(p,m); nn=normalize(m*normal); p.y=sq.y+(p.y-sq.y)*sq.w; p.xz=sq.xz+(p.xz-sq.xz)/sqrt(sq.w); if(ink>0.){ float d=distance(cameraPosition,p*zoom); p+=nn*clamp(d*ink,.0016,.0085)/zoom; } p*=zoom; w=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
+const FV = `${SK} uniform float ink,zoom,shp; uniform vec4 fa,fb; const vec3 hc=vec3(${D.HC.map(v => v.toFixed(5)).join()}); uniform vec4 sq; varying vec2 u; varying vec3 bz; varying vec3 w,nn,rp,rn;
+void main(){ u=uv; vec3 p=position,N0=normal; rp=p; rn=normal; if(shp>0.){ vec3 q=p/1.15,h=(p-hc)/1.15; float ax=abs(h.x),sg=sign(h.x),hw=0.; for(int i=0;i<4;i++) if(bi[i]>2.5&&bi[i]<6.5) hw+=bw[i]; float hd=smoothstep(.35,.75,hw),tl=smoothstep(-.112,-.150,q.z)*smoothstep(.10,.12,q.y);
+ // tufts: soft points that hang down and back
+ float an=atan(q.x,q.y-mix(.115,.1585,tl)),tf=abs(fract(an*1.43+q.z*(13.+9.*tl))*2.-1.),t2=abs(fract(an*2.07-q.z*17.+.3)*2.-1.),tu=(tf*.65+t2*.35);
+ float L=clamp((-.112-q.z)/.239,0.,1.);
+ float body=(1.-hd)*(1.-tl)*smoothstep(.055,.10,q.y); p+=normal*fa.x*body*1.15;
+ float mn=(1.-hd)*(1.-tl)*smoothstep(-.025,.045,q.z)*smoothstep(.084+ax*.55,.128+ax*.55,q.y)*mix(.28,1.,smoothstep(.046,.012,ax)); p+=(normal*(.66+.20*tu)+vec3(0.,-.42*tu,.12))*fa.y*mn;
+ p+=(normal*(.75+.40*tu)+vec3(0.,0.,-.35*tu))*fa.z*tl*pow(sin(3.14159*min(1.,.10+L*.86)),.7);
+ float ck=hd*smoothstep(.040,.072,ax)*smoothstep(.030,-.015,h.y)*smoothstep(-.075,-.045,h.y)*smoothstep(.055,.010,h.z); p+=(vec3(sg*.95,-.30-.35*tf,-.25))*fa.w*ck;
+ p+=normal*fb.w*hd*smoothstep(.040,.0,h.z)*step(h.y,.050);
+ float bl=(1.-hd)*(1.-tl)*smoothstep(.0,-.5,normal.y)*smoothstep(.085,.10,q.y)*step(q.y,.15); p.y-=fb.z*bl*(.3+.9*tu);
+ float hn=(1.-hd)*(1.-tl)*smoothstep(-.05,-.10,q.z)*smoothstep(.05,.09,q.y); p+=(normal*.5+vec3(0.,-.4,-.5))*fb.z*hn*tu;
+ // ears: tufted, folded or rounded
+ vec3 e=vec3(ax,h.yz)-vec3(.045,.042,-.004); float t=dot(e,vec3(.3153,.946,-.0788))/.0761; vec3 vv=vec3(.3153*sg,.946,-.0788),nn2=vec3(.29*sg,-.02,.955);
+ if(hw>.5&&h.y>.045&&t>.1){ if(fb.x>0.) p+=vv*fb.x*smoothstep(.72,1.,t); if(fb.y>.5){ float k=max(0.,t-.40)*.0761*1.15; float fo=smoothstep(.40,.52,t),en=dot(e,vec3(.29,-.02,.955)); p+=-vv*k*1.50+nn2*(k*1.02+.017*fo-2.3*en*fo); if(t>.46) N0=normal-2.*vv*dot(vv,normal)-2.*nn2*dot(nn2,normal); } else if(fb.y<0.){ float k=max(0.,t-.45)*.0761*1.15; p+=vv*k*fb.y; } } }
+ bz=vec3(0.,p.yz); for(int i=0;i<4;i++) if(bi[i]>2.5&&bi[i]<6.5) bz.x+=bw[i]; mat3 m; skin(p,m); nn=normalize(m*N0); p.y=sq.y+(p.y-sq.y)*sq.w; p.xz=sq.xz+(p.xz-sq.xz)/sqrt(sq.w); if(ink>0.){ float d=distance(cameraPosition,p*zoom); p+=nn*clamp(d*ink,.0016,.0085)/zoom; } p*=zoom; w=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
 // flat colours in two soft steps, never darker than a cute cat should be
 const CEL = `vec3 cel(vec3 c,vec3 n,vec3 w){ vec3 v=normalize(cameraPosition-w); float k=smoothstep(-.10,.06,dot(n,L0)); vec3 l=mix(aD,aU,.5+.5*n.y)*.85+C0*(.16+.62*k)+C1*.25*smoothstep(.0,.12,dot(n,L1)); float y=dot(l,vec3(.3,.55,.15))+1e-3; l*=(.40+.42*y/(.42+y)*1.55)/y; l=mix(vec3(dot(l,vec3(.33))),l,.42); l*=mix(vec3(.90,.83,.86),vec3(1.05,1.03,1.),k); 
  c=lin(c)*l; float rim=smoothstep(.62,.72,1.-max(dot(n,v),0.))*smoothstep(-.1,.5,dot(n,normalize(L1+vec3(0.,.4,0.)))); c+=rim*(C1*.10+.05)*c; c=mix(c,fogC,1.-exp(-fogK*.6*length(cameraPosition-w))); return pow(clamp(c,0.,1.),vec3(1./2.2)); }`;
 const FF = `${LIT} ${CEL} uniform sampler2D cc; uniform vec3 tn,v0,v1; uniform float von; varying vec2 u; varying vec3 bz; varying vec3 w,nn; void main(){ vec3 c=texture2D(cc,u).rgb*tn; if(von>.5){ float d=min(min((.55-bz.x)*.03,bz.z+.085),bz.y-.108); if(d>0.) c=d<.008?v1:v0; } gl_FragColor=vec4(cel(c,normalize(nn),w),1.); }`;
+// other cats: the coat is worked out from the resting shape, so a new cat needs no picture at all
+const CF = `${LIT} ${CEL} uniform vec3 tn,v0,v1,k[8]; uniform vec4 f0,f1,f2,fa,bl[8]; uniform float von; varying vec2 u; varying vec3 bz,w,nn,rp,rn;
+float hs(vec3 p){ p=fract(p*.3183+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float ns(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z); }
+#define S(a,b,x) clamp(((x)-(a))/((b)-(a)),0.,1.)
+vec3 coat(){ vec3 q=rp/${D.S.toFixed(4)},h=(rp-vec3(${D.HC.map(v => v.toFixed(5)).join()}))/${D.S.toFixed(4)},N=normalize(rn); float E=.0014,ax=abs(q.x),hx=abs(h.x),wb=ns(rp*30.)-.5;
+ float head=smoothstep(.45,.55,bz.x), tail=(1.-head)*S(-.108,-.114,q.z)*S(.105,.115,q.y), body=(1.-head)*(1.-tail), fr=S(.02,.035,h.z); vec3 c=k[0];
+ for(int i=0;i<8;i++){ float d=length(q-bl[i].xyz)+wb*.016; c=mix(c,i<4?k[1]:k[7],S(.0012,-.0012,d-bl[i].w)); }
+ c=mix(c,k[3],body*f0.y*max(S(-.15,-.55,N.y+.25*wb),S(1.05,.95,length(vec2(ax/(.030+.25*fa.y),(q.y-.128)/(.044+.3*fa.y)))+.9*wb*step(.001,fa.y))*S(.035,.055,q.z)));
+ if(f0.x>0.){ float st=0.; for(int i=0;i<4;i++){ float zc=-.082+float(i)*.032,lo=i==0?.118:i==1?.105:i==2?.112:.118,t=clamp((.176-q.y)/(.176-lo),0.,1.); st=max(st,step(t,.999)*S(0.,-E*1.6,abs(q.z-zc+.010*t+.008*wb)-.0078*(1.-pow(t,1.6)))); }
+  c=mix(c,k[1],body*st*f0.x*step(f2.y,0.)); float leg=body*S(.088,.082,q.y); for(int i=0;i<2;i++) c=mix(c,k[1],f0.x*leg*S(E,-E,abs(q.y-(i==0?.071:.049)-.004*wb)-.0051)*S(-.35,.05,N.x*sign(q.x)+.35*abs(N.z))); }
+ if(f2.x>0.){ float wv=ns(q*26.)*1.3+ns(q*60.)*.35,ph=fract(q.z*17.5+wv*.55+.22*sin(q.y*40.)),th=(.17+.14*ns(q*34.+4.))*S(.060,.120,q.y+.35*max(0.,N.y)*.05)*(1.-.75*S(-.05,-.5,N.y)); float leg=S(.085,.078,q.y); float s1=S(.018,-.018,abs(ph-.5)-th*.72),s2=S(.03,-.03,abs(fract(q.y*26.+wv*.25)-.5)-.17)*S(-.5,.1,N.x*sign(q.x)+.3*abs(N.z))*S(.026,.032,q.y); c=mix(c,k[2],f2.x*body*mix(s1,s2,leg)); }
+ if(f2.y>0.){ vec3 g=q*vec3(30.,34.,30.)*f2.z,ip=floor(g),fp=fract(g); float d1=9.; for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){ vec3 o=vec3(float(x),float(y),float(z)); float r=hs(ip+o+7.); vec3 v=o+vec3(r,fract(r*7.3),fract(r*13.7))*.7+.15-fp; d1=min(d1,length(v*vec3(1.,1.15,.85))); } float rg=f2.w>0.?S(.05,-.05,abs(d1-.34)-.085):S(.05,-.05,d1-.36); if(f2.w>0.) c=mix(c,k[7],f2.y*body*S(.05,-.05,d1-.33)); c=mix(c,k[2],f2.y*(body+tail*.9)*rg*S(-.75,-.3,N.y)*S(.024,.03,q.y)); }
+ float L=(-.1120-q.z)/.239; if(f1.z>0.) for(int i=0;i<4;i++) c=mix(c,k[1],f1.z*tail*S(.012,-.012,abs(L-.20-.18*float(i))-.042)); c=mix(c,f1.w>1.5?k[3]:k[2],tail*S(.865,.885,L+(f1.w>1.5?.12:0.))*min(f1.w,1.));
+ if(f1.x>0.){ c=mix(c,k[2],f1.x*(tail*S(-.05,.35,L)+body*S(.085,.035,q.y))); }
+ c=mix(c,k[3],body*S(f0.w+.002,f0.w-.002,q.y+.008*wb)*step(.001,f0.w));
+ // head
+ c=mix(c,k[4],head*S(-.010,-.070,h.y)*.5);
+ if(f1.x>0.) c=mix(c,k[2],f1.x*head*fr*S(1.15,.45,length(vec2(h.x/.046,(h.y+.016)/.052))));
+ if(f0.z>0.){ float m=min(length(vec2((hx-.0145)/.0225,(h.y+.0365)/.0180)),length(vec2(h.x/.018,(h.y+.036)/.0150))); if(f0.z>1.5) m=min(m,max(hx/(.006+.30*max(0.,.030-h.y)),S(.052,.050,-h.y)*0.+(h.y>.050?2.:.0))); c=mix(c,k[3],head*fr*S(1.05,.97,m)*min(f0.z,1.)*.95); }
+ if(f0.x>0.){ float m=0.; for(int i=0;i<2;i++){ float x=i==0?0.:.021,y0=i==0?.031:.038,t=clamp((h.y-y0)/(.085-y0),0.,1.); m=max(m,step(.001,t)*S(0.,-E*1.5,abs(hx-x*(1.-.15*(1.-t)))-(i==0?.0066:.0058)*min(1.,pow(t*2.2,.7)))*S(-.040,-.030,h.z)); 
+   float yc=i==0?.050:.026,w0=i==0?.030:.021; t=clamp(1.-hx/w0,0.,1.); m=max(m,step(h.z,-.03)*step(.001,t)*S(0.,-E*1.5,abs(h.y-yc-.10*hx)-.0062*pow(t,.6)));
+   yc=i==0?-.003:-.024; t=clamp((.034-h.z)/.045,0.,1.); m=max(m,step(.001,t)*S(0.,-E*1.5,abs(h.y-yc-.004*(1.-t))-.0056*pow(t,.7))*step(.05,hx)*S(-.045,-.035,h.z)); } c=mix(c,k[1],head*m*f0.x); }
+ c=mix(c,vec3(1.,.56,.525),head*S(1.12,.75,length(vec2((hx-.0575)/.0145,(h.y+.031)/.0095)))*S(-.01,0.,h.z)*.42);
+ vec3 e=vec3(hx,h.yz)-vec3(.045,.042,-.004); float t=dot(e,vec3(.3153,.946,-.0788))/.0761,uu=dot(e,vec3(.8987,-.3232,-.2838)),er=head*step(.045,h.y),pw=.0190*sqrt(max(0.,1.-pow(abs((t-.46)/.27),2.2)));
+ c=mix(c,k[5],er*S(.16,.24,t+.05*wb)*f1.y); c=mix(c,k[6],er*S(.35,.5,N.z*.95+N.x*sign(h.x)*.30)*S(E,-E,abs(uu)-pw)*step(.0001,pw)*S(.150,.158,t));
+ if(f2.x>0.||f2.y>.9) c=mix(c,k[3],head*fr*S(1.1,.8,length(vec2((hx-.034)/.017,(h.y-.022)/.012)))*.9);
+ // toes
+ for(int i=0;i<2;i++){ vec2 b=i==0?vec2(.0340,.0560):vec2(.0360,-.0820); float nr=step(abs(q.z-b.y-.015),.03)*step(q.y,.034)*(1.-head)*(1.-tail); c=mix(c,c*.62,nr*S(.0017,.0009,abs(abs(ax-b.x)-.0068))*S(b.y+.0195,b.y+.022,q.z)*S(.0055,.0075,q.y)*S(.025,.022,q.y)*.85); }
+ return c; }
+void main(){ vec3 c=coat()*tn; if(von>.5){ float d=min(min((.55-bz.x)*.03,bz.z+.085),bz.y-.108); if(d>0.) c=d<.008?v1:v0; } gl_FragColor=vec4(cel(c,normalize(nn),w),1.); }`;
 const IF = `${LIT} varying vec3 w; void main(){ vec3 c=vec3(.29,.184,.157); c=mix(c,pow(max(fogC,0.),vec3(1./2.2)),(1.-exp(-fogK*.6*length(cameraPosition-w)))); gl_FragColor=vec4(c,1.); }`;
 // the face is drawn: big oval eyes, a small nose and a w-shaped mouth
-const DF = `${LIT} ${CEL} uniform vec2 look; uniform float shut,joy,meow; uniform vec3 i0,i1,nc; varying vec2 u; varying vec3 w,nn; vec4 o;
+const DF = `${LIT} ${CEL} uniform vec2 look; uniform float shut,joy,meow; uniform vec3 i0,i1,nc,ik; varying vec2 u; varying vec3 w,nn; vec4 o;
 void lay(vec3 c,float a){ a=clamp(a,0.,1.); o.rgb=mix(o.rgb*o.a,c,a)/max(o.a+a-o.a*a,1e-4)*1.; o.a=o.a+a-o.a*a; }
 void lay2(vec3 c,float a){ a=clamp(a,0.,1.); float n=a+o.a*(1.-a); o.rgb=(c*a+o.rgb*o.a*(1.-a))/max(n,1e-4); o.a=n; }
 float oval(vec2 p,vec2 r){ float k=length(p/r); return (k-1.)*min(r.x,r.y); }
 float arc(vec2 p,float r,float a0){ p.x=abs(p.x); float a=atan(p.x,p.y); vec2 e=vec2(sin(a0),cos(a0))*r; return a<a0?abs(length(p)-r):length(p-e); }
 void main(){ vec2 p=u*100.; float e=max(length(vec2(dFdx(p.x),dFdy(p.x))),length(vec2(dFdx(p.y),dFdy(p.y))))*.75+.004; o=vec4(0.);
 #define A(d) (smoothstep(e,-e,(d)))
- vec3 ink=vec3(.29,.184,.157), dk=vec3(.18,.13,.15); vec2 q=vec2(abs(p.x)-3.55,p.y+.42)-vec2(0.,look.y*.35); float sx=sign(p.x); q.x-=look.x*.35*sx;
+ vec3 ink=ik, dk=vec3(.18,.13,.15); vec2 q=vec2(abs(p.x)-3.55,p.y+.42)-vec2(0.,look.y*.35); float sx=sign(p.x); q.x-=look.x*.35*sx;
  if(shut>.70){ float d=joy>.5?arc(q-vec2(0.,-1.0),1.55,1.10):arc(vec2(q.x,-(q.y-.9)),1.55,1.05); lay2(ink,A(d-.34)); }
  else { float cut=mix(2.23,-2.0,shut/.70); vec2 r=vec2(1.80,2.18); float el=oval(q,r); float lid=q.y-cut; float in_=A(max(el,lid)); lay2(ink,A(max(el-.30,lid-.42)));
   vec3 c=mix(i0,i1,smoothstep(-.5,-2.0,q.y)); c=mix(dk,c,smoothstep(.75,-.45,q.y)*A(oval(q,r-vec2(.26)))); vec2 k=vec2(q.x*sx,q.y)-look*.9; c=mix(c,dk,A(oval(k-vec2(0.,.08),vec2(.98,1.36)))); lay2(c,in_);
@@ -55,15 +100,16 @@ void main(){ vec2 p=u*100.; float e=max(length(vec2(dFdx(p.x),dFdy(p.x))),length
 class Cat {
   constructor(o = {}) {
     this.B = new Float32Array(NB * 12); this.lit = lightU(); this.group = new T.Group();
-    const c = tex(o.tabby ? D.ct : D.cs), g = shape(), dv = { derivatives: true }; this.tx = [c];
-    this.U = { ...this.lit, B: { value: this.B }, cc: { value: c }, ink: { value: 0 }, zoom: { value: o.zoom || 1 }, tn: { value: V(...(o.tint || [1, 1, 1])) }, sq: { value: new T.Vector4(0, 0, 0, 1) }, look: { value: new T.Vector2() }, wet: { value: 0 }, von: { value: 0 }, v0: { value: V(1, 1, 1) }, v1: { value: V(0, 0, 0) }, shut: { value: 0 }, joy: { value: 1 }, meow: { value: 0 }, i0: { value: o.tabby ? V(.60, .66, .20) : V(.28, .62, .92) }, i1: { value: o.tabby ? V(.86, .91, .52) : V(.55, .83, .98) }, nc: { value: o.tabby ? V(.80, .48, .43) : V(.93, .53, .54) } };
+    const B_ = o.breed, c = B_ ? null : tex(o.tabby ? D.ct : D.cs), g = shape(), dv = { derivatives: true }, rgb = h => V(parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255); this.tx = c ? [c] : []; this.tk = B_?.tail || 1; this.kink = B_?.kink || 0; this.ek = B_?.ears || 1;
+    this.U = { ...this.lit, B: { value: this.B }, cc: { value: c }, ink: { value: 0 }, zoom: { value: o.zoom || 1 }, tn: { value: V(...(o.tint || [1, 1, 1])) }, sq: { value: new T.Vector4(0, 0, 0, 1) }, look: { value: new T.Vector2() }, wet: { value: 0 }, von: { value: 0 }, v0: { value: V(1, 1, 1) }, v1: { value: V(0, 0, 0) }, shut: { value: 0 }, joy: { value: 1 }, meow: { value: 0 }, i0: { value: o.tabby ? V(.60, .66, .20) : V(.28, .62, .92) }, i1: { value: o.tabby ? V(.86, .91, .52) : V(.55, .83, .98) }, nc: { value: o.tabby ? V(.80, .48, .43) : V(.93, .53, .54) }, ik: { value: V(.29, .184, .157) }, shp: { value: B_?.fa || B_?.fb ? 1 : 0 }, fa: { value: new T.Vector4(...(B_?.fa || [0, 0, 0, 0])) }, fb: { value: new T.Vector4(...(B_?.fb || [0, 0, 0, 0])) } };
+    if (B_) { const U = this.U; U.k = { value: B_.k.map(rgb) }; U.f0 = { value: new T.Vector4(...B_.f0) }; U.f1 = { value: new T.Vector4(...B_.f1) }; U.f2 = { value: new T.Vector4(...(B_.f2 || [0, 0, 1, 0])) }; U.bl = { value: Array.from({ length: 8 }, (_, i) => new T.Vector4(...(B_.bl?.[i] || [9, 9, 9, .001]))) }; U.i0.value = rgb(B_.eye[0]); U.i1.value = rgb(B_.eye[1]); U.nc.value = rgb(B_.nose); if (B_.ink) U.ik.value = rgb(B_.ink); }
     const mk = (geo, fs, x) => { const m = new T.Mesh(geo, new T.ShaderMaterial({ uniforms: this.U, vertexShader: FV, fragmentShader: fs, extensions: dv, ...x })); m.frustumCulled = false; return m; };
-    this.skin = mk(g, FF); this.coat = mk(g, IF, { side: T.BackSide, uniforms: { ...this.U, ink: { value: .0030 } } }); this.face = mk(sheet, DF, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); this.face.renderOrder = 2;
+    this.skin = mk(g, B_ ? CF : FF, B_?.fb?.[1] > .5 ? { side: T.DoubleSide } : {}); this.coat = mk(g, IF, { side: T.BackSide, uniforms: { ...this.U, ink: { value: .0030 } } }); this.face = mk(sheet, DF, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); this.face.renderOrder = 2;
     this.dark = mk(g, `void main(){ gl_FragColor=vec4(gl_FragCoord.z,0.,0.,1.); }`);
     // whiskers
     const P = [], I = [], S = D.S; for (const s of [1, -1]) for (let i = 0; i < 2; i++) { const p0 = V(s * .070, -.026 - i * .013, .030).multiplyScalar(S).add(HC), n = P.length / 3, L = .044 * S; for (let k = 0; k < 6; k++) { const q = k / 5, r = .0014 * S * (1 - q * .8), x = p0.x + s * L * q, y = p0.y + L * ((.10 - i * .22) * q - .10 * q * q), z = p0.z + L * .10 * q; for (let j = 0; j < 3; j++) P.push(x, y + r * Math.sin(j * TAU / 3), z + r * Math.cos(j * TAU / 3)); if (k) for (let j = 0; j < 3; j++) { const a = n + k * 3 + j, b = n + k * 3 + (j + 1) % 3; I.push(a, b, a - 3, b, b - 3, a - 3); } } }
     const wg = new T.BufferGeometry(), n = P.length / 3; wg.setAttribute('position', new T.Float32BufferAttribute(P, 3)); wg.setAttribute('normal', new T.Float32BufferAttribute(new Float32Array(n * 3).fill(.57), 3)); wg.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(n * 2), 2)); wg.setAttribute('bi', new T.BufferAttribute(new Uint8Array(n * 4).fill(4), 4)); wg.setAttribute('bw', new T.Float32BufferAttribute(Array.from({ length: n * 4 }, (_, i) => i % 4 ? 0 : 1), 4)); wg.setIndex(I); this.wh = mk(wg, IF, { side: T.DoubleSide });
-    this.group.add(this.skin, this.coat, this.face, this.wh); this.joy = 1; this.reset(0, 0, 0, 0);
+    this.group.add(this.skin, this.coat, this.face, this.wh); if (B_?.bald) this.wh.visible = false; this.joy = 1; this.reset(0, 0, 0, 0);
   }
   layers() { }
   // a little vest in two colours, or none
@@ -77,7 +123,7 @@ class Cat {
   }
   toWorld(h, yaw = this.yaw, at = this.p) { const c = Math.cos(yaw), s = Math.sin(yaw); return V(at.x + h.x * c + h.z * s, at.y + h.y, at.z - h.x * s + h.z * c); }
   // start a jump that lands exactly on the given place
-  jump(to, h, wait = .17) { if (this.air) return false; const p = this.p, dy = to.y - p.y, top = Math.max(h ?? .12, dy + .14, .14), g = 7.6, v = Math.sqrt(2 * g * top), T_ = v / g + Math.sqrt(2 * (top - dy) / g); this.air = { w: wait, w0: wait, t: 0, T: T_, a: p.clone(), b: to.clone(), v, g, L: Math.hypot(to.x - p.x, to.z - p.z) }; this.sitTo = 0; return true; }
+  jump(to, h, wait = .17, arc) { if (this.air) return false; const p = this.p, dy = to.y - p.y, top = arc ? arc.top : Math.max(h ?? .12, dy + .14, .14), g = 7.6, v = Math.sqrt(2 * g * top), T_ = v / g + Math.sqrt(2 * (top - dy) / g); this.air = { w: wait, w0: wait, t: 0, T: T_, a: p.clone(), b: to.clone(), v, g, e: arc ? arc.w : 1, out: arc?.out, L: Math.hypot(to.x - p.x, to.z - p.z) }; this.sitTo = 0; return true; }
   // vx, vz: speed wanted by the player, already checked against walls by the street
   update(dt, vx = 0, vz = 0) {
     this.t += dt; const t = this.t; let A = this.air; const hop = A && A.w <= 0;
@@ -95,15 +141,15 @@ class Cat {
     // jump path
     if (A) {
       if (A.w > 0) { A.w -= dt; this.crouch = ease(this.crouch, 1, 16, dt); if (A.w <= 0) { for (const f of this.feet) { f.sw = false; f.air = f.p.clone(); } this.onLeap?.(); } }
-      else { A.t = Math.min(A.T, A.t + dt); const k = A.t / A.T; this.p.set(lerp(A.a.x, A.b.x, k), A.a.y + A.v * A.t - A.g * A.t * A.t / 2, lerp(A.a.z, A.b.z, k)); this.crouch = ease(this.crouch, 0, 18, dt); A.vy = A.v - A.g * A.t;
+      else { A.t = Math.min(A.T, A.t + dt); const k_ = A.t / A.T, k = A.e === 1 ? k_ : A.out ? 1 - Math.pow(1 - k_, A.e) : Math.pow(k_, A.e); this.p.set(lerp(A.a.x, A.b.x, k), A.a.y + A.v * A.t - A.g * A.t * A.t / 2, lerp(A.a.z, A.b.z, k)); this.crouch = ease(this.crouch, 0, 18, dt); A.vy = A.v - A.g * A.t;
         if (A.t >= A.T) { this.p.copy(A.b); this.air = null; A = null; this.dv -= .75; this.sp = Math.min(1.2, .5 * v); for (const f of this.feet) { f.from.copy(f.p); f.fy = f.yaw; f.sw = true; f.t = f.f ? .55 : .15; f.dur = f.f ? .10 : .17; f.lift = .012; } this.onLand?.(); } }
-    } else this.crouch = ease(this.crouch, 0, 9, dt);
+    } else this.crouch = ease(this.crouch, 0, 9, dt); this.crawl = ease(this.crawl || 0, this.low && !A ? 1 : 0, 9, dt); const cw = this.crawl;
     this.dv += (-this.dip * 210 - this.dv * 13) * dt; this.dip += this.dv * dt;
     // ---- body ----
     const wv = (k, o = 0) => Math.sin(TAU * (ph * k + o)), mv = ss(.05, .35, v), sit = this.sit, cr = this.crouch, u = hop && A ? A.t / A.T : 0, air = hop && A ? 1 : 0;
     const flex = ga * Math.cos(TAU * (ph - .93)), rock = ga * Math.cos(TAU * (ph - .24)); this.bend = ease(this.bend, clamp(this.yr * .13, -.42, .42), 8, dt); const bd = this.bend;
     const breath = Math.sin(t * (1.9 + v)) * (1 - ga);
-    const hopY = mv * wk * .0065 * wv(2, .1) + tr1 * (1 - ga) * .013 * wv(2, .12) + ga * .024 * Math.cos(TAU * (ph - .93)); let h = -.004 * mv + ga * .010 + this.dip * .5 - cr * .038 + hopY;
+    const hopY = mv * wk * .0065 * wv(2, .1) + tr1 * (1 - ga) * .013 * wv(2, .12) + ga * .024 * Math.cos(TAU * (ph - .93)); let h = -.004 * mv + ga * .010 + this.dip * .5 - cr * .038 - cw * .068 + hopY * (1 - cw * .5);
     const slope = air ? clamp(Math.atan2(A.vy, Math.max(1.1, A.L / A.T)) * .72, -.75, .85) * ss(0, .16, u) : 0; this.pitch = ease(this.pitch, slope, 13, dt); const ex = air ? Math.sin(clamp(u * 2.4, 0, 1) * PI) : 0, tk = air ? ss(.15, .45, u) * (1 - ss(.62, .95, u)) : 0;
     const yq = new T.Quaternion().setFromAxisAngle(Y, this.yaw), rot = (p, y, r = 0) => yq.clone().multiply(new T.Quaternion().setFromAxisAngle(Y, y)).multiply(new T.Quaternion().setFromAxisAngle(X, -p)).multiply(new T.Quaternion().setFromAxisAngle(Z, r));
     const sway = mv * (1 - ga), hy = sway * .10 * wv(1, .30), hr = sway * .085 * wv(1, .55);
@@ -134,7 +180,7 @@ class Cat {
       } else { const s = v > .05 ? clamp(fp / duty, 0, 1) : .3; const a = f.f ? lerp(-.10, .12, ss(0, .5, s)) + .85 * ss(.62, 1, s) * mv : lerp(-.26, .0, ss(0, .5, s)) + .75 * ss(.6, 1, s) * mv; f.a = ease(f.a, lerp(a * mv - (f.f ? 0 : cr * .55), f.f ? .02 : -1.22, sit), 24, dt); }
     });
     // ---- write bones ----
-    const M = this.B, set = (n, o, q) => { const k = (typeof n === 'number' ? n : id[n]), a = b[k].a, x2 = q.x + q.x, y2 = q.y + q.y, z2 = q.z + q.z, xx = q.x * x2, xy = q.x * y2, xz = q.x * z2, yy = q.y * y2, yz = q.y * z2, zz = q.z * z2, wx = q.w * x2, wy = q.w * y2, wz = q.w * z2, m = [1 - yy - zz, xy - wz, xz + wy, xy + wz, 1 - xx - zz, yz - wx, xz - wy, yz + wx, 1 - xx - yy], i = k * 12; for (let r = 0; r < 3; r++) { const c = r * 3; M[i + r * 4] = m[c]; M[i + r * 4 + 1] = m[c + 1]; M[i + r * 4 + 2] = m[c + 2]; M[i + r * 4 + 3] = o.getComponent(r) - m[c] * a.x - m[c + 1] * a.y - m[c + 2] * a.z; } };
+    const M = this.B, set = (n, o, q, sx = 1, sz = 1) => { const k = (typeof n === 'number' ? n : id[n]), a = b[k].a, x2 = q.x + q.x, y2 = q.y + q.y, z2 = q.z + q.z, xx = q.x * x2, xy = q.x * y2, xz = q.x * z2, yy = q.y * y2, yz = q.y * z2, zz = q.z * z2, wx = q.w * x2, wy = q.w * y2, wz = q.w * z2, m = [1 - yy - zz, xy - wz, xz + wy, xy + wz, 1 - xx - zz, yz - wx, xz - wy, yz + wx, 1 - xx - yy], i = k * 12; if (sx !== 1 || sz !== 1) for (let r = 0; r < 9; r++) m[r] *= r % 3 === 2 ? sz : sx; for (let r = 0; r < 3; r++) { const c = r * 3; M[i + r * 4] = m[c]; M[i + r * 4 + 1] = m[c + 1]; M[i + r * 4 + 2] = m[c + 2]; M[i + r * 4 + 3] = o.getComponent(r) - m[c] * a.x - m[c + 1] * a.y - m[c + 2] * a.z; } };
     set(0, jP, qP); set(1, jL, qL); set(2, jT, qT);
     // turn a bone from its resting direction to a new one, keeping its hinge sideways
     const m1 = new T.Matrix4(), m2 = new T.Matrix4(), basis = (m, d, side) => { const z = d.clone().normalize(), y = z.clone().cross(side).normalize(), x = y.clone().cross(z); return m.makeBasis(x, y, z); };
@@ -152,16 +198,16 @@ class Cat {
     });
     // ---- head ----
     let ly = clamp(this.yr * .22, -.6, .6), lpit = 0; if (this.lookTo) { const d = this.lookTo.clone().sub(jW), y = ((Math.atan2(d.x, d.z) - this.yaw + PI) % TAU + TAU) % TAU - PI; if (Math.abs(y) < 2.1) { ly = clamp(y, -1.25, 1.25); lpit = clamp(Math.atan2(d.y - .06, Math.hypot(d.x, d.z)), -.7, .8); } } else if (this.idle > .6) { ly = .55 * Math.sin(t * .43) * ss(.2, .7, Math.abs(Math.sin(t * .21 + 1))); lpit = .10 * Math.sin(t * .31); }
-    const lag = this.idle > .2 ? 4.2 : 8; this.hy = ease(this.hy, ly, lag, dt); this.hp = ease(this.hp, lpit + this.meow * .28, lag + 1, dt); const low = ga * .10 + cr * .12;
+    const lag = this.idle > .2 ? 4.2 : 8; this.hy = ease(this.hy, ly, lag, dt); this.hp = ease(this.hp, lpit + this.meow * .28, lag + 1, dt); const low = ga * .10 + cr * .12 + cw * .75;
     const nk = rot(lerp(tp * .55, 0, sit * .4) - low + this.hp * .35 + sit * .22 + flex * .05, this.hy * .42 + bd * .4, this.hy * -.04), jN = at(jT, qT, b[2].a, b[3].a), sk = at(jN, nk, b[3].a, b[4].a), bob = mv * (1 - ga) * .045 * wv(2, .42) + ga * .05 * wv(1, .3);
     const qh = rot(this.hp * .85 + bob + (air ? this.pitch * .25 : 0) - mv * .02 - ga * .04, this.hy + bd * .3, this.hy * -.07 + sway * .05 * wv(1, .8) + (this.idle > 1 ? .09 * Math.sin(t * .37) : 0)); set(3, jN, nk); set(4, sk, qh); this.headAt = sk; this.headQ = qh;
-    const child = (n, q) => { const k = id[n]; const o = at(sk, qh, b[4].a, b[k].a); set(k, o, qh.clone().multiply(q)); }; 
+    const child = (n, q) => { const k = id[n]; const o = at(sk, qh, b[4].a, b[k].a); set(k, o, qh.clone().multiply(q), this.ek, this.ek); }; 
     if ((this.earN -= dt) < 0) { this.earN = BG.rand(.5, 3.2); this.earT[Math.random() < .5 ? 0 : 1] = 1; } ['L', 'R'].forEach((S, i) => { const s = i ? -1 : 1; this.earT[i] = Math.max(0, this.earT[i] - dt * 3.4); const tw = Math.sin(this.earT[i] * PI * 2) * this.earT[i]; child('ear' + S, new T.Quaternion().setFromAxisAngle(Y, s * (ga * .45 + air * .25 + this.meow * .2) + tw * .30 * s).multiply(new T.Quaternion().setFromAxisAngle(X, -ga * .28 - air * .22 - this.meow * .12)).multiply(new T.Quaternion().setFromAxisAngle(Z, -s * (.05 * Math.sin(t * .8 + i) + tw * .12)))); });
     // ---- tail: held up when walking, streams behind when running, curls round when sitting ----
     let o = at(jP, qP, b[0].a, b[id.t0].a); const qb = qP; for (let i = 0; i < 8; i++) {
       const s = this.tail[i], k = i / 7, bone = b[id['t' + i]]; const up = [.55, .95, 1.25, 1.42, 1.48, 1.42, 1.15, .55][i], run = [.25, .22, .12, .02, -.02, .02, .12, .24][i], calm = [-.55, -.85, -.95, -.80, -.45, -.02, .32, .60][i], jmp = [.35, .45, .5, .5, .45, .4, .3, .2][i], sitp = [-.50, -.30, .0, .0, .02, .02, .03, .05][i];
-      let p = lerp(lerp(calm, up, clamp(mv * this.mood + (this.idle < 2.5 ? .0 : 0), 0, 1)), run, Math.max(ga, tr1 * .35)); p = lerp(p, jmp, air); p = lerp(p, sitp, sit); p += .10 * k * Math.sin(t * 1.3 - i * .55) * (1 - sit) + ga * .22 * Math.sin(TAU * ph - i * .5) * (.4 + k); let y = (.10 + .30 * k) * Math.sin(t * (1.15 + mv * .5) - i * .42) * lerp(1, .35, mv) + sway * .16 * wv(1, .1 - i * .05) - this.yr * .10 * (1 + k * 1.6); y = lerp(y, [.75, 1.35, 1.75, 2.05, 2.4, 2.75, 3.05, 3.3][i] * .92 + .06 * Math.sin(t * .9 - i * .5) * k, sit);
-      const kk = lerp(15, 6.5, k); s.p = ease(s.p, p, kk, dt); s.y = ease(s.y, y, kk, dt); const base = this.yaw - bd * .5, d = V(-Math.sin(base + s.y) * Math.cos(s.p), Math.sin(s.p), -Math.cos(base + s.y) * Math.cos(s.p)), L = bone.a.distanceTo(bone.b); if (sit > .2 || o.y < this.p.y + .05) { const fl = this.p.y + .017; if (o.y + d.y * L < fl) { d.y = (fl - o.y) / L; const c = Math.sqrt(Math.max(.05, 1 - d.y * d.y)) / Math.hypot(d.x, d.z); d.x *= c; d.z *= c; } } const sd = V(0, 1, 0).cross(d); const flat = Math.hypot(d.x, d.z); const right = V(Math.cos(base + s.y), 0, -Math.sin(base + s.y)); set('t' + i, o, aim(bone.b.clone().sub(bone.a), d, right)); o = o.clone().addScaledVector(d.normalize(), L);
+      let p = lerp(lerp(calm, up, clamp(mv * this.mood * (1 - cw), 0, 1)), run, Math.max(ga, tr1 * .35)); p = lerp(p, jmp, air); p = lerp(p, sitp, sit); p += .10 * k * Math.sin(t * 1.3 - i * .55) * (1 - sit) + ga * .22 * Math.sin(TAU * ph - i * .5) * (.4 + k); let y = (.10 + .30 * k) * Math.sin(t * (1.15 + mv * .5) - i * .42) * lerp(1, .35, mv) + sway * .16 * wv(1, .1 - i * .05) - this.yr * .10 * (1 + k * 1.6); y = lerp(y, [.75, 1.35, 1.75, 2.05, 2.4, 2.75, 3.05, 3.3][i] * .92 + .06 * Math.sin(t * .9 - i * .5) * k, sit);
+      const kk = lerp(15, 6.5, k); s.p = ease(s.p, p, kk, dt); s.y = ease(s.y, y, kk, dt); const kn = i > 3 ? this.kink : 0, base = this.yaw - bd * .5 + kn, d = V(-Math.sin(base + s.y) * Math.cos(s.p - kn * .5), Math.sin(s.p - kn * .5), -Math.cos(base + s.y) * Math.cos(s.p - kn * .5)), L = bone.a.distanceTo(bone.b) * this.tk; if (sit > .2 || o.y < this.p.y + .05) { const fl = this.p.y + .017; if (o.y + d.y * L < fl) { d.y = (fl - o.y) / L; const c = Math.sqrt(Math.max(.05, 1 - d.y * d.y)) / Math.hypot(d.x, d.z); d.x *= c; d.z *= c; } } const sd = V(0, 1, 0).cross(d); const flat = Math.hypot(d.x, d.z); const right = V(Math.cos(base + s.y), 0, -Math.sin(base + s.y)); set('t' + i, o, aim(bone.b.clone().sub(bone.a), d, right), 1, this.tk); o = o.clone().addScaledVector(d.normalize(), L);
     }
     // ---- eyes ----
     if ((this.nextBlink -= dt) < 0) { this.nextBlink = Math.random() < .2 ? .28 : BG.rand(1.8, 5.5); this.bt = .19; } this.bt = Math.max(0, (this.bt || 0) - dt); const sl = this.sleepy || 0, bl = Math.max(sl, this.bt ? Math.sin(PI * (1 - this.bt / .19)) : 0); this.shut = bl;

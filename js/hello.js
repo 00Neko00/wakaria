@@ -8,7 +8,7 @@ const HELLO = (() => {
     ['wild', 'Wildspring', ['Pull the vine, let a forest animal fly, and open the cages to free its friends.', 'Tarik akar, lancarkan haiwan rimba dan buka sangkar untuk bebaskan kawan-kawannya.']],
     ['paws', 'Kampung Paws', ['Choose a cat and look after it in a kampung house. Feed it, wash it and play together.', 'Pilih seekor kucing dan jaga di rumah kampung. Beri makan, mandikan dan main bersama.']],
     ['depot', 'Monsoon Depot', ['Help travellers find their lost things in an old railway station, while the rain falls.', 'Bantu pengembara mencari barang hilang di stesen kereta api lama ketika hujan turun.']],
-    ['rain', 'Rainwhisker', ['Walk and jump with Snowy the cat, through a rainy town, all the way home.', 'Berjalan dan melompat bersama Snowy si kucing, melalui pekan yang hujan, sampai ke rumah.']]];
+    ['rain', 'Rainwhisker', ['Walk and jump with Snowy the cat, through a rainy town, all the way home. Creep through houses and unlock 16 cats.', 'Berjalan dan melompat bersama Snowy si kucing, melalui pekan yang hujan, sampai ke rumah. Menyelinap dalam rumah dan buka 16 kucing.']]];
   const TAG = ['Menetas kecil, makan, membesar dan hidupkan terumbu', 'Bina perkataan, buat cahaya, balik ke rumah', 'Lancarkan haiwan rimba dan buka sangkar', 'Jaga kucing comel di rumah kampung', 'Cari barang hilang di stesen bukit yang hujan', 'Bantu Snowy pulang melalui pekan yang hujan'];
   const names = and => BG.games.filter(g => BG.guest.includes(g.id)).map(g => g.name).join(', ').replace(/, (?=[^,]*$)/, and);
   const WAYS = () => [

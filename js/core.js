@@ -128,17 +128,17 @@ const api = {
     if (state === 'end') return; state = 'end'; r.win ? sfx.win() : sfx.lose();
     const bk = r.key || 'best', old = get(def.id, bk, null), better = r.score != null && (old === null || (r.low ? r.score < old : r.score > old));
     if (better) set(def.id, bk, r.score);
-    const lvl = def.levels && !opt.endless, was = lvl && get(def.id, dk('stars'), {})[opt.level] || 0, paid = r.win ? WEAR.pay(def.id, r.stars ?? 2, was, DF.findIndex(d => d[0] === (opt.diff || diff())), lvl ? opt.level : -1) : null; if (paid && r.foes) { paid.foes = r.foes * 3; paid.total += paid.foes; WEAR.give(paid.foes, def.id); } if (lvl && !r.win) { const f = get(def.id, dk('fails'), {}); f[opt.level] = (f[opt.level] || 0) + 1; set(def.id, dk('fails'), f); }
+    const lvl = def.levels && !opt.endless, was = lvl ? get(def.id, dk('stars'), {})[opt.level] || 0 : r.was || 0, paid = r.win ? WEAR.pay(def.id, r.stars ?? 2, was, DF.findIndex(d => d[0] === (opt.diff || diff())), lvl ? opt.level : -1) : null; if (paid && r.foes) { paid.foes = r.foes * 3; paid.total += paid.foes; WEAR.give(paid.foes, def.id); } if (lvl && !r.win) { const f = get(def.id, dk('fails'), {}); f[opt.level] = (f[opt.level] || 0) + 1; set(def.id, dk('fails'), f); }
     if (lvl && r.win) { const s = get(def.id, dk('stars'), {}); s[opt.level] = Math.max(s[opt.level] || 0, r.stars || 1); set(def.id, dk('stars'), s); set(def.id, dk('open'), Math.max(get(def.id, dk('open'), 0), opt.level + 1)); }
     const fmt = def.fmt || (n => n.toLocaleString('en')), n = def.levels?.length, more = r.win && lvl && opt.level + 1 < n;
     const pl = r.win && lvl && def.places && def.placeOf?.(opt.level), hint = pl?.last && def.places[pl.id]?.hint, here = pl?.last && pl.next; const sg = r.win && lvl ? SAGA.won(def.id) : null; if (sg) sg.from = def.id; const mine = def, sess = cur; if (r.win) WOW.boom(def.id, r.stars ?? 2);
     setTimeout(() => {
       if (cur !== sess || def !== mine) return;
       panel(`<h2>${r.title}</h2>${r.stars != null ? `<div class="stars">${star(r.stars, 3)}</div>` : ''}${r.score != null ? `<div class="score">${fmt(r.score)}</div>` : ''}<p class="tx">${r.text || ''}${r.score != null ? (better && old !== null ? (ms() ? ' Rekod baru!' : ' New best!') : ` ${ms() ? 'Terbaik' : 'Best'}: ${fmt(better ? r.score : old)}.`) : ''}</p>${paid ? payLine(paid) : ''}${sg ? SAGA.html(sg, ms()) : hint ? `<p class="hint">${hint[+ms()]}</p>` : ''}
-      <div class="row">${more ? '<button class="go" id="nx">' + (here ? (ms() ? 'Ke ' : 'Go to ') + here : ms() ? 'Seterusnya' : 'Next level') + '</button>' : ''}<button class="${more ? 'soft' : 'go'}" id="ag">${r.win === false ? (ms() ? 'Cuba lagi' : 'Try again') : (ms() ? 'Main lagi' : 'Play again')}</button>${sg ? `<button class="nxg" id="ng">${ms() ? 'Cerita: ' : 'Story: '}${games.find(g => g.id === sg.to).name}</button>` : ''}<button class="soft" id="mn">${n ? (ms() ? 'Peta' : 'Levels') : (ms() ? 'Semua permainan' : 'All games')}</button></div>`, r.win);
+      <div class="row">${more || r.next ? '<button class="go" id="nx">' + (r.next ? r.next.name : here ? (ms() ? 'Ke ' : 'Go to ') + here : ms() ? 'Seterusnya' : 'Next level') + '</button>' : ''}<button class="${more || r.next ? 'soft' : 'go'}" id="ag">${r.win === false ? (ms() ? 'Cuba lagi' : 'Try again') : (ms() ? 'Main lagi' : 'Play again')}</button>${sg ? `<button class="nxg" id="ng">${ms() ? 'Cerita: ' : 'Story: '}${games.find(g => g.id === sg.to).name}</button>` : ''}<button class="soft" id="mn">${opt.house ? (ms() ? 'Rumah' : 'Houses') : n ? (ms() ? 'Peta' : 'Levels') : (ms() ? 'Semua permainan' : 'All games')}</button></div>`, r.win);
       if (r.win) WOW.show(r.stars, r.score, fmt, paid);
-      if (sg) $('#ng').onclick = () => go2(sg.to); if (more) $('#nx').onclick = () => play({ level: opt.level + 1 });
-      $('#ag').onclick = () => play(opt); $('#mn').onclick = () => n ? levels() : home();
+      if (sg) $('#ng').onclick = () => go2(sg.to); if (more || r.next) $('#nx').onclick = () => play(r.next ? r.next.opt : { level: opt.level + 1 });
+      $('#ag').onclick = () => play(opt); $('#mn').onclick = () => opt.house ? def.houses(levels, play) : n ? levels() : home();
       $('#panel .go').focus({ preventScroll: true });
     }, r.wait ?? 700);
   }
@@ -196,9 +196,9 @@ const script = src => new Promise((ok, no) => { if (document.querySelector(`[dat
 
 // the comic and the guide: shown by themselves the first time a game is opened, and by a button any time after
 const tale = (what, then) => { hide(); state = 'intro'; COMIC.open(def, what, () => [W, H], () => rot, then); };
-const tales = () => def.story ? `<div class="tale"><button type="button" class="soft" data-t="story">${ms() ? 'Komik' : 'Comic'}</button><button type="button" class="soft" data-t="guide">${ms() ? 'Cara bermain' : 'How to play'}</button><button type="button" class="soft" data-t="shop">${ms() ? 'Kostum' : 'Costumes'}</button></div>` : '';
+const tales = () => def.story ? `<div class="tale">${def.houses ? `<button type="button" class="soft" data-t="houses">${ms() ? 'Rumah' : 'Houses'}</button>` : ''}${def.cats ? `<button type="button" class="soft" data-t="cats">${ms() ? 'Kucing' : 'Cats'}</button>` : ''}<button type="button" class="soft" data-t="story">${ms() ? 'Komik' : 'Comic'}</button><button type="button" class="soft" data-t="guide">${ms() ? 'Cara bermain' : 'How to play'}</button><button type="button" class="soft" data-t="shop">${ms() ? 'Kostum' : 'Costumes'}</button></div>` : '';
 const ms = () => get(def.option ? def.id : 'app', 'lang', 'en') === 'ms';
-const wireTale = back => $('#panel').querySelectorAll('.tale button').forEach(b => b.onclick = () => { sfx.tap(); wake(); b.dataset.t === 'shop' ? SHOP.open(back) : tale(b.dataset.t, back); });
+const wireTale = back => $('#panel').querySelectorAll('.tale button').forEach(b => b.onclick = () => { sfx.tap(); wake(); b.dataset.t === 'shop' ? SHOP.open(back) : b.dataset.t === 'cats' ? def.cats(back) : b.dataset.t === 'houses' ? def.houses(back, play) : tale(b.dataset.t, back); });
 let only = false; const levels = () => { only = true; intro(); }; // only = show just the level map, without the game's front page
 function intro() {
   const lvOnly = only; only = false; $('#home').textContent = ms() ? 'Permainan' : 'Games';
@@ -225,7 +225,7 @@ function mapIntro(open, st, first, bare) {
   const M = def.map, total = def.levels.length, chs = Math.ceil(total / M.per), best = def.endless && get(def.id, 'best', null); let ch = Math.floor(first / M.per);
   const all = Object.values(st).reduce((a, b) => a + b, 0), name = c => M.name(c);
   panel(`${bare ? `<h2>${ms() ? 'Pilih tahap' : 'Choose a level'}</h2>` : `<h2>${def.name}</h2><p class="goal">${def.goal}</p><div class="opts">${extra()}</div>${def.story ? tales() : `<p class="how">${how()}</p>`}`}
-  <div class="row top"><button class="go" id="go">${ms() ? 'Main tahap' : 'Play level'} ${first + 1}</button>${def.endless ? `<button class="soft" id="el">${def.endless}${best !== null ? ` · best ${best.toLocaleString('en')}` : ''}</button>` : ''}${def.book && !bare ? `<button class="soft" id="bo">${def.book.label}</button>` : ''}${bare ? `<button class="soft" id="fr">${ms() ? 'Menu permainan' : 'Game menu'}</button>` : ''}</div>
+  <div class="row top"><button class="go" id="go">${ms() ? 'Main tahap' : 'Play level'} ${first + 1}</button>${def.endless ? `<button class="soft" id="el">${def.endless}${best !== null ? ` · best ${best.toLocaleString('en')}` : ''}</button>` : ''}${def.book && !bare ? `<button class="soft" id="bo">${def.book.label}</button>` : ''}${bare && def.houses ? `<button class="soft" id="hs">${ms() ? 'Rumah' : 'Houses'}</button>` : ''}${bare ? `<button class="soft" id="fr">${ms() ? 'Menu permainan' : 'Game menu'}</button>` : ''}</div>
   <div class="map"><div class="mh"><button class="soft" id="mp" aria-label="Chapter before">‹</button><label><select id="ms" aria-label="Chapter">${Array.from({ length: chs }, (_, c) => `<option value="${c}">${c + 1}. ${name(c)}${c * M.per > open ? (ms() ? ' (kunci)' : ' (locked)') : ''}</option>`).join('')}</select><small id="mi"></small></label><button class="soft" id="mx" aria-label="Next chapter">›</button></div><div class="path" id="path"></div><p class="tot">${all.toLocaleString('en')} ${ms() ? 'daripada' : 'of'} ${(total * 3).toLocaleString('en')} ${ms() ? 'bintang' : 'stars'}</p></div>`);
   const box = $('#path'), draw = () => {
     const a = ch * M.per, z = Math.min(total, a + M.per), w = box.clientWidth || 320, cols = Math.max(5, Math.min(9, Math.floor(w / 74))), cw = w / cols, rh = 76, rows = Math.ceil((z - a) / cols), at = i => { const y = Math.floor(i / cols), x = i % cols; return [((y % 2 ? cols - 1 - x : x) + .5) * cw, (y + .5) * rh + Math.sin(x * 1.9 + y) * 7]; };
@@ -237,7 +237,7 @@ function mapIntro(open, st, first, bare) {
   }, go = c => { c = clamp(c, 0, chs - 1); if (c === ch) return; ch = c; sfx.tap(); draw(); };
   let sx = null, sy = 0, moved = false; box.onpointerdown = e => { sx = rot ? e.clientY : e.clientX; sy = rot ? e.clientX : e.clientY; moved = false; }; box.onpointerup = box.onpointercancel = e => { if (sx === null) return; const dx = (rot ? e.clientY : e.clientX) - sx, dy = (rot ? e.clientX : e.clientY) - sy; sx = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) { moved = true; go(ch + (dx < 0 ? 1 : -1)); } };
   $('#mp').onclick = () => go(ch - 1); $('#mx').onclick = () => go(ch + 1); $('#ms').onchange = e => go(+e.target.value); redraw = () => { if (state === 'intro' && box.isConnected) draw(); };
-  if (bare) $('#fr').onclick = () => { sfx.tap(); intro(); }; if (def.book && !bare) $('#bo').onclick = () => { sfx.tap(); panel(def.book.html()); def.book.open?.(); $('#bb').onclick = () => { def.book.close?.(); intro(); }; $('#bb').focus({ preventScroll: true }); }; $('#go').onclick = () => play({ level: first }); if (def.endless) $('#el').onclick = () => play({ endless: true }); wirePicker(); wireExtra(); wireTale(intro); draw(); $('#go').focus({ preventScroll: true });
+  if (bare) $('#fr').onclick = () => { sfx.tap(); intro(); }; if (bare && def.houses) $('#hs').onclick = () => { sfx.tap(); wake(); def.houses(levels, play); }; if (def.book && !bare) $('#bo').onclick = () => { sfx.tap(); panel(def.book.html()); def.book.open?.(); $('#bb').onclick = () => { def.book.close?.(); intro(); }; $('#bb').focus({ preventScroll: true }); }; $('#go').onclick = () => play({ level: first }); if (def.endless) $('#el').onclick = () => play({ endless: true }); wirePicker(); wireExtra(); wireTale(intro); draw(); $('#go').focus({ preventScroll: true });
 }
 let redraw = null;
 // full screen and sideways lock where the browser allows it; the turned view covers the rest
@@ -255,6 +255,7 @@ async function play(o) {
     if (def !== d || state !== 'load') return;
   }
   hide(); WEAR.start(); $('#pause').hidden = false; $('#pause').textContent = ms() ? 'Jeda' : 'Pause'; $('#home').textContent = d.levels ? (ms() ? 'Peta' : 'Levels') : ms() ? 'Permainan' : 'Games';
+  if (d.soon?.(o)) { await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30))); if (def !== d || state !== 'load') return; }
   try { cur = d.create(api, o); } catch (e) { console.error(e); panel('<h2>This game could not start</h2><p>Your device may not support its graphics. The other games should still work.</p>'); state = 'intro'; return; }
   state = 'play'; music(d.music);
 }
