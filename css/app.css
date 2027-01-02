@@ -387,3 +387,45 @@ button:focus-visible,.poster:focus-visible{outline:4px solid #1f1b2e;outline-off
 .sh .cd{position:relative}.cd .nu{position:absolute;left:6px;top:6px;font-style:normal;font-weight:900;font-size:12px;background:#ff5a3c;color:#1f1b2e;border-radius:9px;padding:2px 7px}
 
 @media(min-width:761px) and (max-width:900px){.sh .tp .pu{padding:4px 6px;column-gap:6px}.tp .pu .cn{width:26px;height:26px;grid-row:1}.tp .pu small{grid-column:1/3;font-size:12.5px;white-space:nowrap;letter-spacing:-.01em}.tp .pu b{font-size:16px}}
+
+/* the menu of a game on a phone */
+#turn{position:fixed;inset:0;z-index:80;display:grid;place-items:center;pointer-events:none;animation:turnout 2.4s both}
+#turn div{background:#ffc832;color:#1f1b2e;border-radius:24px;padding:20px 26px;display:grid;justify-items:center;gap:8px;font-size:20px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#turn svg{width:120px;height:78px;fill:none;stroke:#1f1b2e;stroke-width:3;stroke-linecap:round;overflow:visible}
+@keyframes turnout{0%{opacity:0}10%,80%{opacity:1}100%{opacity:0}}
+@media(max-width:560px){
+#stage:not(.short) #over{padding:60px 8px 8px;place-items:start center}
+#stage:not(.short) #panel{padding:16px 14px;border-radius:22px}
+#stage:not(.short) #panel h2{font-size:27px;margin-bottom:4px}
+#stage:not(.short) #panel .goal{font-size:15px;line-height:1.3;margin-bottom:8px}
+#stage:not(.short) #panel .how{font-size:14.5px;line-height:1.3;margin-bottom:8px}
+#stage:not(.short) #panel .ctl{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;margin:0 0 6px}
+#stage:not(.short) #panel .ctl b{flex:0 0 76px;font-size:14px;overflow-wrap:anywhere}
+#stage:not(.short) #panel .ctl button{flex:1 1 auto;min-height:40px;padding:0 6px;font-size:14.5px;line-height:1.1}
+#stage:not(.short) #panel .tale{gap:6px;margin:2px 0 8px}
+#stage:not(.short) #panel .tale button{flex:1 1 29%;min-height:40px;padding:0 6px;font-size:14.5px;line-height:1.1}
+#stage:not(.short) #panel:has(.map) .row.top,#stage:not(.short) #panel:has(.lvs) .row.top{position:sticky;bottom:-8px;z-index:3;order:9;margin:0 -14px -16px;padding:10px 14px 14px;background:#fff;box-shadow:0 -8px 12px -8px rgba(31,27,46,.3);flex-wrap:nowrap;gap:8px}
+#stage:not(.short) #panel:has(.map),#stage:not(.short) #panel:has(.lvs){display:flex;flex-direction:column}
+#stage:not(.short) #panel .row.top button{flex:1 1 0;min-width:0;padding:0 8px;line-height:1.1}
+#stage:not(.short) #panel .row.top .go{flex:1.6 1 0}
+.map{margin-top:4px}
+}
+.short #panel:has(.map):has(.opts){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);column-gap:18px;align-content:start;width:min(860px,100%)}
+.short #panel:has(.map):has(.opts)>*{grid-column:1}
+.short #panel:has(.map):has(.opts)>.map{grid-column:2;grid-row:1/9;margin:0}
+.short #panel:has(.map):has(.opts) h2{padding:0;min-height:0;grid-row:1}
+.short #panel:has(.map):has(.opts) .row.top{position:static;grid-row:2;margin:7px 0 9px;width:auto;display:flex}
+.short #panel:has(.map):has(.opts) .row.top button{flex:1 1 0;padding:0 8px;line-height:1.1}
+.short #panel:has(.map):has(.opts) .opts{display:block}
+.short #panel:has(.map):has(.opts) .ctl{display:flex;flex-wrap:nowrap;gap:5px;align-items:center;margin:0 0 5px}
+.short #panel:has(.map):has(.opts) .ctl b{flex:0 0 74px;font-size:13.5px;overflow-wrap:anywhere}
+.short #panel:has(.map):has(.opts) .ctl button{flex:1 1 auto;min-height:38px;padding:0 5px;font-size:14px;line-height:1.1}
+.short #panel:has(.map):has(.opts) .tale button{flex:1 1 29%;min-height:38px;padding:0 5px;font-size:14px;line-height:1.1}
+.short #panel:has(.map):has(.opts) .goal{order:9}
+@media(max-width:560px){#stage:not(.short) #panel .row.top button{font-size:15.5px;padding:0 5px}}
+.short #panel:has(#re) .how{display:none}
+.short #panel:has(#re) .ctl button{min-height:40px}
+.short #panel:has(#re) .row{gap:7px;flex-wrap:nowrap}.short #panel:has(#re) .row button{flex:1 1 0;min-width:0;padding:0 5px;font-size:15px;line-height:1.1}
+.slim #panel:has(.map):not(:has(.opts)) h2{visibility:hidden}.slim #panel:has(.map) .row.top button{padding:0 11px;font-size:15.5px}
+.tiny #panel:has(#re) h2{display:none}.tiny #panel:has(#re) .tale{margin:0}
+.tiny #over.win #panel{margin-top:38px;padding:12px 16px 10px}.tiny #panel.win .tx,.tiny #panel.win .score{display:none}.tiny #panel.win .row{margin-top:6px}

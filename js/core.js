@@ -92,9 +92,9 @@ let cur = null, def = null, opt = null, state = 'menu', W = 0, H = 0, last = 0, 
 const cv = $('#cv'), ctx = cv.getContext('2d');
 const size = () => {
   const d = Math.min(devicePixelRatio || 1, 2); const iw = innerWidth, ih = innerHeight, st = $('#stage');
-  // games marked wide always play sideways on a phone: if the screen is upright, the whole game view is turned instead
-  rot = !!def?.wide && coarse() && iw < ih; W = rot ? ih : iw; H = rot ? iw : ih;
-  st.classList.toggle('rot', rot); st.classList.toggle('short', H < 480); st.style.width = rot ? W + 'px' : ''; st.style.height = rot ? H + 'px' : ''; st.style.transform = rot ? `translateX(${iw}px) rotate(90deg)` : '';
+  // games marked wide always play sideways on a phone: if the screen is upright, the game view is turned instead. Menus and comics stay upright
+  rot = !!def?.wide && coarse() && iw < ih && state !== 'intro' && state !== 'menu'; W = rot ? ih : iw; H = rot ? iw : ih;
+  st.classList.toggle('rot', rot); st.classList.toggle('short', H < 480); st.classList.toggle('slim', H < 480 && W < 660); st.classList.toggle('tiny', H < 345); st.style.width = rot ? W + 'px' : ''; st.style.height = rot ? H + 'px' : ''; st.style.transform = rot ? `translateX(${iw}px) rotate(90deg)` : '';
   cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); cur?.resize?.(W, H);
 };
 // how the person plays on a computer: 'mouse' or 'keys'. Phones always use touch.
@@ -195,20 +195,20 @@ const stop = () => { WOW.off(); $('#wear').hidden = true; window.COMIC?.close();
 const script = src => new Promise((ok, no) => { if (document.querySelector(`[data-lib="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = BG.ver(src); s.dataset.lib = src; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.append(s); });
 
 // the comic and the guide: shown by themselves the first time a game is opened, and by a button any time after
-const tale = (what, then) => { hide(); state = 'intro'; COMIC.open(def, what, () => [W, H], () => rot, then); };
+const tale = (what, then) => { hide(); state = 'intro'; size(); COMIC.open(def, what, () => [W, H], () => rot, then); };
 const tales = () => def.story ? `<div class="tale">${def.houses ? `<button type="button" class="soft" data-t="houses">${ms() ? 'Rumah' : 'Houses'}</button>` : ''}${def.cats ? `<button type="button" class="soft" data-t="cats">${ms() ? 'Kucing' : 'Cats'}</button>` : ''}<button type="button" class="soft" data-t="story">${ms() ? 'Komik' : 'Comic'}</button><button type="button" class="soft" data-t="guide">${ms() ? 'Cara bermain' : 'How to play'}</button><button type="button" class="soft" data-t="shop">${ms() ? 'Kostum' : 'Costumes'}</button></div>` : '';
 const ms = () => get(def.option ? def.id : 'app', 'lang', 'en') === 'ms';
 const wireTale = back => $('#panel').querySelectorAll('.tale button').forEach(b => b.onclick = () => { sfx.tap(); wake(); b.dataset.t === 'shop' ? SHOP.open(back) : b.dataset.t === 'cats' ? def.cats(back) : b.dataset.t === 'houses' ? def.houses(back, play) : tale(b.dataset.t, back); });
 let only = false; const levels = () => { only = true; intro(); }; // only = show just the level map, without the game's front page
 function intro() {
   const lvOnly = only; only = false; $('#home').textContent = ms() ? 'Permainan' : 'Games';
-  stop(); state = 'intro'; music(null); $('#pause').hidden = true;
+  stop(); state = 'intro'; size(); music(null); $('#pause').hidden = true;
   if (def.story && window.COMIC && !get(def.id, 'tale', 0)) { const d = def, ok = () => { set(d.id, 'tale', 1); if (def === d) intro(); }; tale('story', () => tale('guide', ok)); return; }
   const lv = def.levels, real = get(def.id, dk('open', diff()), 0), open = ACCOUNT.admin && lv ? lv.length : real, st = get(def.id, dk('stars', diff()), {}), gr = def.groups, free = i => ACCOUNT.admin || def.allOpen || (gr ? gr.some(g => g.at === i) || st[i - 1] || st[i] : i <= open), first = lv ? (gr ? Math.max(0, lv.findIndex((_, i) => free(i) && !st[i])) : Math.min(real, lv.length - 1)) : 0;
   if (def.map) return mapIntro(open, st, first, lvOnly);
   const best = !lv && get(def.id, 'best', null), fmt = def.fmt || (n => n.toLocaleString('en'));
   const go = `<div class="row top"><button class="go" id="go">${gr ? 'Play' : lv ? 'Play level ' + (first + 1) : 'Play'}</button>${def.book ? `<button class="soft" id="bo">${def.book.label}</button>` : ''}</div>`;
-  panel(`${rot ? '<div class="turn"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="2" y="6" width="17" height="30" rx="3.5" opacity=".35"/><path d="M24 11c5-5 11-4 14 2M38 13l1-6M38 13l-6-1"/><rect x="26" y="19" width="34" height="17" rx="3.5"/><path d="M55 25v5"/></svg>Hold your phone sideways</div>' : ''}<h2>${def.name}</h2><p class="goal">${def.goal}</p><div class="opts">${picker()}${extra()}</div>${def.story ? tales() : `<p class="how">${how()}</p>`}${gr ? go : ''}
+  panel(`<h2>${def.name}</h2><p class="goal">${def.goal}</p><div class="opts">${picker()}${extra()}</div>${def.story ? tales() : `<p class="how">${how()}</p>`}${gr ? go : ''}
   ${lv ? `<div class="lvs${gr ? ' gr' : ''}">${lv.map((n, i) => `${gr?.some(g => g.at === i) ? `<h3>${gr.find(g => g.at === i).n}</h3>` : ''}<button class="lv ${i === first ? 'cur' : ''}" data-i="${i}" ${free(i) ? '' : 'disabled'} aria-label="Level ${i + 1}: ${n}, ${st[i] || 0} stars">${gr ? i - gr.filter(g => g.at <= i).pop().at + 1 : i + 1}<i>${star(st[i] || 0, 3)}</i></button>`).join('')}</div>` : best !== null && best !== false ? `<p>Best so far: ${fmt(best)}</p>` : ''}${gr ? '' : go}`);
   $('#panel').querySelectorAll('.lv').forEach(b => b.onclick = () => play({ level: +b.dataset.i })); if (lv && H < 480) pager(first);
   wirePicker(); wireExtra(); wireTale(intro); $('#go').onclick = () => play({ level: first }); if (def.book) $('#bo').onclick = () => { sfx.tap(); panel(def.book.html()); def.book.open?.(); $('#bb').onclick = () => { def.book.close?.(); intro(); }; $('#bb').focus({ preventScroll: true }); };
@@ -244,10 +244,12 @@ let redraw = null;
 const wideOn = () => { if (!def?.wide || !coarse() || document.fullscreenElement) return; try { document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); } catch {} };
 const wideOff = () => { try { screen.orientation?.unlock?.(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {} };
 const go2 = id => { wake(); sfx.tap(); if (location.hash.slice(1) === id) show(id); else location.hash = id; };
+// the first game played on an upright phone: a short picture that says to turn it
+let told = false; const turned = () => { if (!rot || told) return; told = true; const e = document.createElement('div'); e.id = 'turn'; e.innerHTML = `<div><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="2" y="6" width="17" height="30" rx="3.5" opacity=".35"/><path d="M24 11c5-5 11-4 14 2M38 13l1-6M38 13l-6-1"/><rect x="26" y="19" width="34" height="17" rx="3.5"/><path d="M55 25v5"/></svg><b>${ms() ? 'Pusing telefon ke sisi' : 'Turn your phone sideways'}</b></div>`; document.body.append(e); setTimeout(() => e.remove(), 2400); };
 async function play(o) {
   wake(); sfx.tap(); wideOn(); const d = def;
-  const pl = d.places && !o.endless && d.placeOf?.(o.level ?? 0), sheet = pl && d.places[pl.id]; if (sheet?.pages && window.COMIC && !get(d.id, 'seen', {})[pl.id]) { stop(); hide(); state = 'intro'; music(null); COMIC.open(d, sheet.pages, () => [W, H], () => rot, () => { set(d.id, 'seen', { ...get(d.id, 'seen', {}), [pl.id]: 1 }); if (def === d) play(o); }); return; }
-  stop(); if (d.diffs) o = { ...o, diff: o.diff || diff() }; opt = o; state = 'load';
+  const pl = d.places && !o.endless && d.placeOf?.(o.level ?? 0), sheet = pl && d.places[pl.id]; if (sheet?.pages && window.COMIC && !get(d.id, 'seen', {})[pl.id]) { stop(); hide(); state = 'intro'; size(); music(null); COMIC.open(d, sheet.pages, () => [W, H], () => rot, () => { set(d.id, 'seen', { ...get(d.id, 'seen', {}), [pl.id]: 1 }); if (def === d) play(o); }); return; }
+  stop(); if (d.diffs) o = { ...o, diff: o.diff || diff() }; opt = o; state = 'load'; size(); turned();
   const need = d.lib ? [[d.lib, d.libName], ...(d.libs || []), ...(d.more?.(o) || [])].filter(l => !window[l[1]]) : [];
   if (need.length) {
     panel('<h2>Loading</h2><p>Getting the game ready.</p>');
