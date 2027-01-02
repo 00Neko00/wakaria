@@ -1,8 +1,7 @@
 // More homes for the real-feeling houses: the white modern house with an upper floor. Made from the tools in rainreal.js.
 { const PI = Math.PI, { sin, cos } = Math;
-  // one curved leaf with many thin blades on both sides: for palms and big pot plants
-  const leaf = BG.rainLeaf = tri => (x, y, z, a, r, up, drop, c, w = .3, n = 9) => { const at = q => [x + cos(a) * r * q * (1 - .18 * q * drop), y + r * (up * q - drop * q * q), z + sin(a) * r * q * (1 - .18 * q * drop)], uv = p => [p[0] + p[1], p[2] + p[1]], sx = -sin(a), sz = cos(a); for (let i = 0; i < n; i++) { const q = (i + .3) / n, A = at(q), B = at(q + .95 / n), T = at(Math.min(1.12, q + 1.9 / n)), l = r * w * sin(PI * (.16 + q * .78)); for (const s of [-1, 1]) { const E = [T[0] + sx * s * l, T[1] - l * .38, T[2] + sz * s * l], N = [sx * s * .35, .9, sz * s * .35], M = N.map(v => -v * .6); tri(A, s > 0 ? E : B, s > 0 ? B : E, N, c, 'leaves', uv); tri(A, s > 0 ? B : E, s > 0 ? E : B, M, c, 'leaves', uv); } } };
-  BG.rainReal.homes.push(h => {
+  const leaf = BG.rainLeaf;
+  BG.rainReal.homes[0] = h => {
     const k_ = BG.rainReal.kit(h), { box, quad, turn, col, lamps, K, diff, polis, LK, H } = h, { tri, soft, ball, air, leg4, flo, side, wal, cur, win, art, books, mug, shade, table, seat, pot, arm, bush, OAK, lights, windows, st } = k_, W = '#f6f4f0', G1 = '#4a4f56', G2 = '#a8abac', BLK = '#22252a', WAL = '#6b4a34', T_ = 4.7, UP = 2.34, glass = [], ext = [];
     st.dusk = 1; const lit = (x, y, z, w, hh, d) => air(x, y, z, w, hh, d, '#ffe0a8', 'lit', { g: 1 });
     const frond = leaf(tri);
@@ -59,9 +58,9 @@
       fish: [{ x: 3.6, y: UP, z: 6.3, walk: [[-2.75, 8.53], [1.6, 8.53], [2.4, 7.9], [3.6, 6.3]] }, { x: 3.2, y: .83, z: 5.85, via: [[3.2, .80, 5.8, 3.2, 5.0]] }, { x: bx, y: 0, z: 12.2 }, { x: 1.7, y: .80, z: 13.6, via: [[1.7, .80, 13.55, 1.7, 12.75]] }, { x: -1.3, y: 0, z: 10.6, gift: 'kakak' }], tour: [0, 4, 2, 'kit', 3, 1],
       folk: [{ k: 'pakcik', mood: 'angry', x: -3.1, z: 5.9, yaw: -PI / 2, acts: [['read', -3.12, 5.95, -PI / 2, [16, 12, 9][diff], 1], ['phone', .2, 5.6, -1.2, 5], ['drink', 2.0, 7.6, 1.4, 4.5], ['stretch', -1.0, 7.0, 0, 3.5], ['scratch', 3.2, 10.4, PI, 3], ['sweep', -1.4, 5.6, -.6, 5]] }, { k: 'kakak', mood: 'scared', x: -1.3, z: 10.6, yaw: PI, acts: [['phone', -1.3, 10.6, PI, 9], ['stretch', -2.6, 9.9, 1, 4], ['dance', -1.6, 11.9, -2, 6]], run: [[-3.0, 12.6], [1.2, 11.8], [-1.2, 7.4], [4.4, 8.2]] }, polis([LK(-1.6, 5.6, 0, 3), LK(-3.2, 7.9, -.6), LK(-2.6, 10.6, -.8), LK(2.4, 11.4, .8), LK(3.2, 7.8, 1.8), LK(.2, 6.6, -1.4, 2)])],
       extra: { kits: [{ x: 5.2, z: 11.3, y: 0 }], foes: [{ k: 'cat', x: 2.0, z: 4.7, yaw: 0, hp: 1 }], pets: [{ k: 'cicak', x: -1.2, z: 7.8, runs: [[-1.2, 7.8], [-2.0, 4.9], [1.6, 7.6], [-.2, 5.0]], wall: [-4.0, 8.915, 0, -1] }, { k: 'pup', x: .1, z: -.3 }], balls: [{ x: -1.9, z: 7.0, r: .10, c: '#c9a25a' }] } };
-  });
+  };
   // the kampung house: wood, on stilts, with steps, a veranda and carved panels. The yard is lower than the floor, and the cat can walk under the house.
-  BG.rainReal.homes.push(h => {
+  BG.rainReal.homes[1] = h => {
     const k_ = BG.rainReal.kit(h), { box, quad, turn, col, lamps, K, diff, polis, LK, H, shape } = h, { tri, soft, ball, air, leg4, flo, side, wal, cur, win, art, mug, shade, table, seat, arm, OAK, DARK, lights, windows } = k_, GY = -1.08, frond = leaf(tri);
     const TW = '#a9784a', TI = '#c08e5c', TD = '#6b452b', CR = '#efe3c6', GR = '#3f7f68', YE = '#e0b04a', RE = '#a5392c', A = '#c9975f', B = '#d3a873', C = '#c49a6c', E = '#cfa377';
     // ---- shell ----
@@ -137,9 +136,9 @@
       fish: [{ x: -4.75, y: 1.15, z: 8.62, via: [[-5.55, .5, 8.45, -4.9, 7.8], [-4.75, 1.15, 8.62]] }, { x: 3.1, y: .69, z: 5.9, via: [[2.05, .39, 6, 2.0, 5.4], [3.1, .69, 6]] }, { x: -4.7, y: 0, z: 12.2 }, { x: -1.0, y: GY, z: 7.2, below: [[-1.5, -.6], [-3.9, -.5], [-3.9, 2.2], [-3.0, 5.6], [-1.0, 7.2]] }, { x: -1.3, y: 0, z: 10.3, gift: 'adik' }], tour: [3, 0, 4, 2, 'kit', 1],
       folk: [{ k: 'atuk', mood: 'sleepy', x: -.35, z: 8.0, yaw: PI, acts: [['snooze', -.35, 8.12, PI, 999, 1]] }, { k: 'makcik', mood: 'angry', x: 4.9, z: 5.4, yaw: PI / 2, acts: [['cook', 4.85, 5.3, PI / 2, [13, 10, 8][diff]], ['phone', 2.0, 7.9, 2.4, 6], ['stretch', 3.0, 9.9, PI, 3.5], ['sweep', -1.4, 6.2, -1.2, 6], ['scratch', -2.0, 9.9, 1.2, 3], ['water', -2.4, 5.0, -2.4, 4]] }, { k: 'adik', mood: 'sad', x: -1.3, z: 10.1, yaw: -.6, acts: [['cry', -1.3, 10.1, -.6, 99]] }, polis([LK(-1.6, 5.6, 0, 3), LK(-3.2, 8.0, -.6), LK(-2.6, 10.6, -.8), LK(1.6, 11.8, .8), LK(3.0, 8.0, 1.8), LK(-.4, 6.6, -1.4, 2)])],
       extra: { kits: [{ x: 5.2, z: 11.3, y: 0 }], foes: [{ k: 'monkey', x: 2.0, z: 8.2, yaw: 0, hp: 1, thief: 1 }], pets: [{ k: 'cicak', x: -2.2, z: 7.6, runs: [[-2.2, 7.6], [-4.3, 5.0], [-.4, 6.2], [-1.6, 4.9]], wall: [-1.9, 8.915, 0, -1] }], balls: [{ x: -2.6, z: 11.6, r: .11, c: '#c9a86a' }] } };
-  });
+  };
   // the house in Japan: dark wood and white walls, paper doors, straw mats, a low table with a blanket, a big wooden bath and a garden with a pond.
-  BG.rainReal.homes.push(h => {
+  BG.rainReal.homes[2] = h => {
     const k_ = BG.rainReal.kit(h), { box, quad, turn, col, lamps, K, diff, polis, LK, H } = h, { tri, soft, ball, air, leg4, flo, side, cur, mug, table, seat, OAK, lights, windows } = k_, GY = -.28, frond = leaf(tri);
     const WD = '#5a3d2a', WM = '#7d5638', WL = '#c79c68', PL = '#efe8d8', IN = '#e6dbc0', IN2 = '#dfe0cc', PA = '#fbf5e6', NV = '#2c4468', RD = '#b5352e', GN = '#5f7d4a', ST = '#8f918c';
     // ---- shell: plaster walls with dark posts and beams, wide openings with dark frames ----
@@ -222,9 +221,9 @@
       fish: [{ x: -4.75, y: 1.12, z: 8.62, via: [[-5.66, .46, 8.45, -5.3, 7.8], [-4.75, 1.12, 8.62]] }, { x: 3.1, y: .69, z: 5.95, via: [[2.05, .39, 6, 2.0, 5.3], [3.1, .69, 6]] }, { x: -5.3, y: 0, z: 12.2 }, { x: 4.4, y: GY, z: 1.5, below: [[-1.4, .9], [1.4, 1.3], [4.4, 1.5]] }, { x: -1.3, y: 0, z: 10.3, gift: 'mia' }], tour: [3, 0, 4, 2, 'kit', 1],
       folk: [{ k: 'pakcik', mood: 'angry', x: 4.9, z: 5.4, yaw: PI / 2, acts: [['cook', 4.85, 5.3, PI / 2, [13, 10, 8][diff]], ['drink', 2.0, 7.9, 2.4, 6], ['stretch', 3.0, 9.9, PI, 3.5], ['sweep', -1.4, 6.4, -1.2, 6], ['scratch', -2.0, 9.9, 1.2, 3], ['phone', -2.0, 7.6, -2.4, 5]] }, { k: 'mia', mood: 'happy', x: -1.3, z: 10.4, yaw: -.6, acts: [['dance', -1.3, 10.4, -.6, 7], ['cheer', -1.9, 10.6, .4, 2.5], ['wave', -1.3, 10.4, -1, 3]] }, polis([LK(-1.6, 5.6, 0, 3), LK(-2.9, 8.0, -.6), LK(-2.6, 10.3, -.8), LK(1.6, 11.8, .8), LK(3.0, 8.0, 1.8), LK(-.4, 6.9, -1.4, 2)])],
       extra: { kits: [{ x: 5.2, z: 11.3, y: 0 }], foes: [{ k: 'cat', x: 2.0, z: 8.2, yaw: 0, hp: 1 }], pets: [{ k: 'cicak', x: -2.2, z: 7.8, runs: [[-2.2, 7.8], [-5.3, 5.0], [-.4, 6.6], [-1.6, 4.9]], wall: [-1.75, 8.9, 0, -1] }, { k: 'bunny', x: .6, z: .2 }], balls: [{ x: -1.4, z: 12.9, r: .11, c: RD }] } };
-  });
+  };
   // the house in England: a red brick town house with a black door, a fireplace, flowered wallpaper, tea and cakes. Outside: a red phone box, a letter box, a red bus and a clock tower.
-  BG.rainReal.homes.push(h => {
+  BG.rainReal.homes[3] = h => {
     const k_ = BG.rainReal.kit(h), { box, quad, turn, col, lamps, K, diff, polis, LK, H } = h, { tri, soft, ball, air, leg4, flo, wal, cur, win, art, books, mug, shade, table, seat, arm, W, OAK, DARK, lights, windows } = k_, GY = -.28;
     const BR = '#b4593f', BK = '#1d2126', WH = '#f4f0e6', RD = '#c8202a', WP = '#b9c9a6', WB = '#b4c6d6', WC = '#d8b48c', CR = '#f1e7cc', GR = '#2f5f4c', NV = '#2a3f66', BS = '#d0a850', ST = '#d8d0bf', S = 'brick2', P = 'wpaper';
     // ---- shell ----
@@ -292,9 +291,9 @@
       fish: [{ x: -4.75, y: 1.15, z: 8.62, via: [[-5.66, .5, 8.45, -5.3, 7.8], [-4.75, 1.15, 8.62]] }, { x: 3.1, y: .69, z: 5.9, via: [[2.05, .39, 6, 2.0, 5.4], [3.1, .69, 6]] }, { x: -4.7, y: 0, z: 12.2 }, { x: 4.35, y: GY + 1.08, z: 1.75, via: [[3.3, GY + .44, 1.75, 2.9, .9], [4.35, GY + 1.08, 1.75]] }, { x: -1.3, y: 0, z: 10.3, gift: 'adik' }], tour: [3, 0, 4, 2, 'kit', 1],
       folk: [{ k: 'nenek', mood: 'calm', x: -.35, z: 8.0, yaw: PI, acts: [['knit', -.35, 8.12, PI, 14, 1], ['wave', 2.2, 8.1, PI, 3], ['water', -2.4, 5.0, -2.4, 5]] }, { k: 'pakcik', mood: 'angry', x: 4.7, z: 5.4, yaw: PI / 2, acts: [['cook', 4.8, 5.2, PI / 2, [13, 10, 8][diff]], ['drink', 2.0, 7.9, 2.4, 6], ['stretch', 3.0, 9.9, PI, 3.5], ['sweep', -1.4, 6.2, -1.2, 6], ['scratch', -2.0, 9.9, 1.2, 3]] }, { k: 'adik', mood: 'sad', x: -1.3, z: 10.1, yaw: -.6, acts: [['cry', -1.3, 10.1, -.6, 99]] }, polis([LK(-1.6, 5.6, 0, 3), LK(-3.0, 8.0, -.6), LK(-2.6, 10.6, -.8), LK(1.6, 11.8, .8), LK(3.0, 8.0, 1.8), LK(-.4, 6.9, -1.4, 2)])],
       extra: { kits: [{ x: 5.2, z: 11.3, y: 0 }], foes: [{ k: 'cat', x: 2.0, z: 8.2, yaw: 0, hp: 1 }], pets: [{ k: 'cicak', x: -2.4, z: 7.6, runs: [[-2.4, 7.6], [-4.9, 4.7], [-.6, 6.4], [-1.6, 4.9]], wall: [-2.25, 8.915, 0, -1] }, { k: 'pup', x: .1, z: 1.3 }], balls: [{ x: -2.4, z: 11.6, r: .11, c: RD }] } };
-  });
+  };
   // the house in Morocco: a plain red wall outside, and inside an open courtyard with star tiles, a fountain and orange trees. Mint tea, tagines, carpets, lanterns and spices.
-  BG.rainReal.homes.push(h => {
+  BG.rainReal.homes[4] = h => {
     const k_ = BG.rainReal.kit(h), { box, quad, turn, col, lamps, K, diff, polis, LK, H } = h, { tri, soft, ball, air, leg4, flo, side, cur, seat, OAK, DARK, lights, windows } = k_, frond = leaf(tri);
     const RW = '#d08462', CW = '#f1d9b6', KW = '#ecc98f', BW = '#5f93c8', SW = '#e0a878', CE = '#8a4f2c', CD = '#5f351f', BS = '#d6a548', GR = '#2f7f63', BL = '#2f63a8', RD = '#b83a34', WH = '#f6efe0', OR = '#e88a2f', P = 'plaster', Z = 'zellige';
     // ---- shell. The doors are round at the top, and the walls have star tiles below ----
@@ -347,6 +346,6 @@
       fish: [{ x: -4.75, y: 1.12, z: 8.62, via: [[-5.66, .46, 8.45, -5.3, 7.8], [-4.75, 1.12, 8.62]] }, { x: 3.1, y: .69, z: 5.95, via: [[2.05, .39, 6, 2.0, 5.3], [3.1, .69, 6]] }, { x: -4.7, y: 0, z: 12.2 }, { x: 4.3, y: 1.08, z: 1.5, via: [[3.3, .44, 1.75, 2.9, .9], [4.3, 1.08, 1.5]] }, { x: -1.3, y: 0, z: 10.3, gift: 'mia' }], tour: [3, 0, 4, 2, 'kit', 1],
       folk: [{ k: 'atuk', mood: 'sleepy', x: -.35, z: 8.0, yaw: PI, acts: [['snooze', -.35, 8.28, PI, 999, 1]] }, { k: 'makcik', mood: 'angry', x: 4.9, z: 5.4, yaw: PI / 2, acts: [['cook', 4.85, 5.3, PI / 2, [13, 10, 8][diff]], ['phone', 2.0, 7.9, 2.4, 6], ['stretch', 3.0, 9.9, PI, 3.5], ['sweep', -1.4, 6.6, -1.2, 6], ['scratch', -2.0, 9.9, 1.2, 3]] }, { k: 'mia', mood: 'happy', x: -1.3, z: 10.4, yaw: -.6, acts: [['dance', -1.3, 10.4, -.6, 7], ['cheer', -1.9, 10.6, .4, 2.5], ['wave', -1.3, 10.4, -1, 3]] }, polis([LK(-1.5, 5.4, 0, 3), LK(-2.6, 8.0, -.6), LK(-2.6, 10.6, -.8), LK(1.6, 11.8, .8), LK(3.0, 8.0, 1.8), LK(-.4, 6.9, -1.4, 2)])],
       extra: { kits: [{ x: 5.2, z: 11.3, y: 0 }], foes: [{ k: 'monkey', x: 2.0, z: 8.2, yaw: 0, hp: 1, thief: 1 }], pets: [{ k: 'cicak', x: -2.0, z: 7.7, runs: [[-2.0, 7.7], [-5.2, 6.6], [-.3, 5.9], [-1.9, 4.9]], wall: [-2.3, 8.915, 0, -1] }, { k: 'bunny', x: .6, z: 1.0 }], balls: [{ x: -2.4, z: 11.6, r: .11, c: BL }] } };
-  });
+  };
 }
 window.RAINHOMES2 = 1;
